@@ -169,6 +169,20 @@
 .tr-play{--g:linear-gradient(135deg,#a3205a,#d03a79)}
 
 /* ---------- About ---------- */
+/* Music & Audio row: six GoVibeMix tools that open on govibemix.com (same card pattern as the Play hub's arcade cards) */
+.mix-all{color:var(--v);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.mix-all:hover{text-decoration:underline}
+.mix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mx{display:flex;flex-direction:column;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r-l);text-decoration:none;color:var(--ink);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.mx:hover{transform:translateY(-3px);border-color:var(--lav2);box-shadow:0 16px 36px rgba(40,25,120,.10)}
+.mx-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mut)}
+.mx-badge{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:var(--lav);color:var(--v)}
+.homepage .mx h3{font-size:19px;line-height:1.25;letter-spacing:-.03em;margin:14px 0 6px}
+.mx p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 16px;flex-grow:1}
+.mx-go{font-weight:760;font-size:14px;color:var(--v)}
+.mix-note{color:var(--mut);font-size:13px;margin:12px 4px 0}
+@media(max-width:860px){.mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.mix-grid{grid-template-columns:minmax(0,1fr)}.mix .sh{flex-wrap:wrap}}
 .about .eyebrow{font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.14em;color:var(--v);background:none;-webkit-text-fill-color:currentColor}
 .about h2{font-size:clamp(24px,2.8vw,32px);line-height:1.12;letter-spacing:-.045em;margin:8px 0 6px}
 .about .sub{color:var(--mut);max-width:64ch;margin:0}
