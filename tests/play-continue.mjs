@@ -43,9 +43,10 @@ assert.match(detect(store({ 'vibearcade:v1': prof({ vl: { level: 2 }, tw: { leve
 /* Games that only store stats/settings must never appear */
 assert.deepEqual(ids({ it_play_wordlogic_stats: '{"played":9}', 'gvt.twmj.stats': '{"hands":4}', 'gvt.twmj.settings': '{}' }), [], 'Logic Crypt and Taiwanese Mahjong have no mid-game save');
 
-/* Static markup: the Play directory intentionally shows Coming Soon, not game listings or a Continue shelf. */
+/* Static markup: the Play directory sends players to GoVibeArcadia (govibearcade.com); it has no Continue shelf. */
 const dir = fs.readFileSync(new URL('../play/index.html', import.meta.url), 'utf8');
-assert.match(dir, /New games are on the way/, 'Play page shows Coming Soon');
+assert.match(dir, /href="https:\/\/govibearcade\.com\/"/, 'Play page links to GoVibeArcadia');
+assert.ok(!/coming soon/i.test(dir), 'Play page no longer says Coming Soon');
 assert.ok(!dir.includes('id="continue-playing"'), 'Play directory no longer shows Continue Playing shelf');
 assert.ok(!dir.includes('src="continue.js"'), 'Play directory does not load unused Continue Playing script');
 assert.ok(!/class="btn[^"]*"[^>]*>\s*Continue/i.test(dir), 'no hard-coded Continue button on any game card');

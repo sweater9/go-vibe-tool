@@ -4,13 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ec4899">
-  <meta name="description" content="GoVibeTool Play — something fun is coming soon. Stay tuned for new games and challenges.">
+  <meta name="description" content="GoVibeTool Play: more than 50 free browser games at GoVibeArcadia. Puzzles, board games, cards and arcade classics with no ads and no sign-up.">
   <link rel="canonical" href="https://govibetool.com/play/">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../v2.css">
   <link rel="stylesheet" href="../v5.css">
-  <title>Play — Coming Soon — GoVibeTool</title>
+  <title>Play free browser games at GoVibeArcadia — GoVibeTool</title>
+  <style>
+    .arcade-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+    .arcade-cta .btn{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;text-decoration:none;font-size:16px}
+    .arcade-cta .btn.primary{background:linear-gradient(110deg,var(--v5-play-brand),var(--v5-play-accent));box-shadow:0 8px 20px rgba(236,72,153,.22)}
+    .v5-hero p.arcade-host{margin:16px 0 0;font-size:13.5px}
+    .arcade-perks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .arcade-perks li{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+    .arcade-perks strong{display:block;font-size:16px;letter-spacing:-.02em}
+    .arcade-perks span{color:var(--muted);font-size:13.5px}
+    .arcade-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:56px 0 20px}
+    .arcade-head h2{font-size:clamp(26px,3.4vw,38px);margin:6px 0 0}
+    .arcade-head a{font-weight:700;color:#be185d}
+    .arcade-games{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .arcade-game{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 22px;text-decoration:none;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .arcade-game:hover{transform:translateY(-3px);border-color:#f3b6d5;box-shadow:0 16px 36px rgba(131,24,67,.10)}
+    .arcade-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+    .arcade-meta .v5-badge{background:#fce7f3;color:#be185d}
+    .arcade-game h3{font-size:20px;letter-spacing:-.03em;margin:14px 0 6px}
+    .arcade-game p{color:var(--muted);margin:0 0 16px;flex-grow:1}
+    .arcade-go{font-weight:760;color:#be185d}
+    .arcade-more{margin:28px 0 0;padding:26px 28px;border-radius:var(--radius);background:linear-gradient(135deg,#fce7f3,#ede9fe 60%,#ccfbf1);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+    .arcade-more h2{font-size:24px;letter-spacing:-.03em;margin:0 0 4px}
+    .arcade-more p{margin:0;color:#4b4f63}
+    .arcade-also{margin:40px 0 0;color:var(--muted);max-width:720px}
+    .arcade-also a{font-weight:700;color:var(--ink)}
+    @media (max-width:900px){.arcade-games{grid-template-columns:repeat(2,1fr)}.arcade-perks{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:560px){.arcade-games{grid-template-columns:1fr}.arcade-cta .btn{width:100%;justify-content:center}}
+    @media (prefers-reduced-motion:reduce){.arcade-game:hover{transform:none}}
+  </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -39,25 +68,98 @@
           <strong>Play</strong>
         </nav>
         <span class="eyebrow">GOVIBETOOL PLAY</span>
-        <h1>Something fun is<br><em>coming soon.</em></h1>
-        <p>We're preparing a fresh Play experience. Check back soon for new games and challenges.</p>
+        <h1>Play free games at<br><em>GoVibeArcadia.</em></h1>
+        <p>Play now lives in our arcade: more than 50 puzzles, board games, card games and arcade classics. No ads, no sign-up, and they keep working offline once loaded.</p>
+        <div class="arcade-cta">
+          <a class="btn primary" href="https://govibearcade.com/" rel="noopener">Open the arcade</a>
+          <a class="btn alt" href="https://govibearcade.com/online" rel="noopener">Play a friend online</a>
+        </div>
+        <p class="arcade-host">Games open on govibearcade.com, part of the GoVibe family.</p>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="coming-soon-title">
+    <section class="section" aria-labelledby="arcade-games-title">
       <div class="wrap">
-        <div class="v5-grid" style="grid-template-columns:minmax(0, 1fr); max-width:640px; margin-inline:auto;">
-          <article class="v5-card" style="text-align:center; align-items:center; padding:clamp(28px,6vw,64px);">
-            <div aria-hidden="true" style="width:100%; max-width:340px; aspect-ratio:16/10; border-radius:24px; background:linear-gradient(135deg,#fce7f3,#ddd6fe 55%,#ccfbf1); display:grid; place-items:center; margin-bottom:24px; box-shadow:0 12px 36px rgba(91,33,182,.12);">
-              <span style="font-size:clamp(64px,12vw,104px); line-height:1;">🎮</span>
-            </div>
-            <span class="v5-badge featured" style="background:#fce7f3;color:#be185d;">Coming Soon</span>
-            <h2 id="coming-soon-title" style="margin:16px 0 8px;">New games are on the way</h2>
-            <p>We're working on what's next for GoVibeTool Play. Stay tuned!</p>
-            <p style="margin-top:20px;">Also from us: <a href="https://govibemix.com/" style="font-weight:700;">GoVibeMix</a></p>
-            <p style="max-width:460px; margin:8px auto 0;">GoVibe Mix is a free set of music and editing tools for music lovers, creators, DJs and music makers.</p>
-          </article>
+        <ul class="arcade-perks">
+          <li><strong>No ads</strong><span>Never, not between games.</span></li>
+          <li><strong>No sign-up</strong><span>Press play, that is it.</span></li>
+          <li><strong>Works offline</strong><span>Once loaded, no connection needed.</span></li>
+          <li><strong>Yours to keep</strong><span>Progress stays on your device.</span></li>
+        </ul>
+
+        <div class="arcade-head">
+          <div>
+            <span class="eyebrow">Featured games</span>
+            <h2 id="arcade-games-title">Pick a game and start playing</h2>
+          </div>
+          <a href="https://govibearcade.com/#library" rel="noopener">See every game →</a>
         </div>
+        <div class="arcade-games">
+          <a class="arcade-game" href="https://govibearcade.com/play/neon-merge" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Puzzle</span><span>3–8 min</span></span>
+            <h3>Neon Merge</h3>
+            <p>Slide luminous tiles and chase the 2048 core.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/sudoku-master" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Logic</span><span>5–20 min</span></span>
+            <h3>Sudoku Master</h3>
+            <p>Fill the grid so every row, column and box holds 1 to 9.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/lane-hopper" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Arcade</span><span>1–5 min</span></span>
+            <h3>Lane Hopper</h3>
+            <p>Hop across endless roads, dodge the traffic and keep moving before the eagle spots you.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/daily-word" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Word</span><span>2–5 min</span></span>
+            <h3>Daily Word</h3>
+            <p>Six guesses to find the word of the day. Same word for everyone.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/chess" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Strategy</span><span>10–40 min</span></span>
+            <h3>Chess</h3>
+            <p>The full game against the computer, with three levels. Play White or Black.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/checkers" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Strategy · Online</span><span>8–20 min</span></span>
+            <h3>Checkers</h3>
+            <p>Jump, capture and crown kings against the computer, or a friend online.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/ludo" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Strategy</span><span>15–30 min</span></span>
+            <h3>Ludo</h3>
+            <p>Race four tokens round the board. Play the computer or friends on one device.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/klondike" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Cards</span><span>5–15 min</span></span>
+            <h3>Klondike Solitaire</h3>
+            <p>The classic patience game, with draw one or three, undo and auto-finish.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+          <a class="arcade-game" href="https://govibearcade.com/play/vibeline" rel="noopener">
+            <span class="arcade-meta"><span class="v5-badge featured">Puzzle · Original</span><span>2–5 min</span></span>
+            <h3>VibeLine</h3>
+            <p>Draw one line through 1, 2, 3… in order and fill every square.</p>
+            <span class="arcade-go" aria-hidden="true">Play →</span>
+          </a>
+        </div>
+
+        <div class="arcade-more">
+          <div>
+            <h2>There is a lot more in the arcade</h2>
+            <p>Daily challenges, private online rooms, leaderboards, and traditional games such as Pallanguzhi and Aadu Puli Attam.</p>
+          </div>
+          <a class="btn" href="https://govibearcade.com/" rel="noopener" style="text-decoration:none">Browse all games</a>
+        </div>
+
+        <p class="arcade-also">Also from us: <a href="https://govibemix.com/">GoVibeMix</a>, a free set of music and editing tools for music lovers, creators, DJs and music makers.</p>
       </div>
     </section>
     <!-- AdSense readiness: dormant template, never rendered or loaded until approval and consent gates pass. -->
