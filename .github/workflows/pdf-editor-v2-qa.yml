@@ -37,10 +37,12 @@ jobs:
       - name: No test was skipped
         run: "! grep -E '^# skipped [1-9]' engine.log"
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: pdf-editor-v2-engine-${{ github.sha }}
           path: engine.log
+          retention-days: 1
 
   browser:
     runs-on: ubuntu-24.04
@@ -87,10 +89,12 @@ jobs:
           [ -z "$failed" ] && ! grep -q "SKIPPED" artifacts/logs/pdf-editor-v2.log
         shell: bash
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: pdf-editor-v2-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/
+          retention-days: 1
 
   # Runs the same V2 browser suite against the real Cloudflare branch preview, after proving that the preview serves
   # exactly the files built from this commit (SHA-256 of every dist file). Read-only: it only fetches the public preview URL.
@@ -147,7 +151,9 @@ jobs:
           test ${PIPESTATUS[0]} -eq 0
         shell: bash
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: pdf-editor-v2-preview-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/
+          retention-days: 1
