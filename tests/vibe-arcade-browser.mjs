@@ -374,11 +374,11 @@ await check('dark mode + reduced motion render without overflow; contrast tokens
 });
 
 /* =============== 8. Play directory, discovery search, Mahjong =============== */
-await check('Play directory shows Coming Soon with no game listings; Vibe Arcade stays reachable at its own URL', async () => {
+await check('Play directory points to GoVibeArcade with no local game listings; Vibe Arcade stays reachable at its own URL', async () => {
   const c = await open({ w: 390 }); const { page } = c; await page.goto(origin + '/play/', { waitUntil: 'networkidle' });
-  assert.match(await page.innerText('main h1'), /coming soon/i);
+  assert.match(await page.innerText('main h1'), /GoVibeArcade/);
   assert.equal(await page.locator('main a[href="vibe-arcade/"], main a[href="taiwan-mahjong/"], main a[href="mahjong/"]').count(), 0);
-  assert.ok(!/four-player|multiplayer|friends/i.test(await page.innerText('main'))); assert.equal(await overflow(page), 0);
+  assert.ok(!/four-player/i.test(await page.innerText('main'))); assert.equal(await overflow(page), 0);
   await page.goto(origin + '/play/vibe-arcade/', { waitUntil: 'networkidle' }); await page.waitForSelector('#hub h1'); assert.equal(await page.textContent('#hub h1'), 'Vibe Arcade'); assert.deepEqual(c.errs, []); await c.ctx.close();
 });
 
