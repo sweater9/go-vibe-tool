@@ -321,6 +321,8 @@ const ASSETS=[
   "./knowledge/what-is-json.html",
   "./knowledge/world-models.html",
   "./learn/index.html",
+  "./learn/learn.css",
+  "./learn/learn.js",
   "./labs/index.html",
   "./labs/workflow/index.html",
   "./labs/workflow/workflow-engine.js",
