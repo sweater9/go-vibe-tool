@@ -154,6 +154,7 @@ const ASSETS=[
   "./knowledge/langchain.html",
   "./knowledge/langgraph.html",
   "./knowledge/large-language-models.html",
+  "./knowledge/learning-assessments.mjs",
   "./knowledge/learning-paths.mjs",
   "./knowledge/learning-progress.mjs",
   "./knowledge/learning-ui.mjs",
