@@ -56,7 +56,7 @@ jobs:
         if: ${{ !fromJSON(needs.plan.outputs.plan).unit_full && fromJSON(needs.plan.outputs.plan).unit_scripts != '' }}
         env:
           SCRIPTS: ${{ fromJSON(needs.plan.outputs.plan).unit_scripts }}
-        run: for s in $SCRIPTS; do npm run "$s" || exit 1; done
+        run: for s in ${SCRIPTS//,/ }; do npm run "$s" || exit 1; done
 
   search-browser:
     needs: plan
