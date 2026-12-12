@@ -15,6 +15,26 @@ export const PATHS = {
     beginner: ["python", "javascript", "git", "github"],
     intermediate: ["python-for-ai", "typescript", "nodejs", "react"],
     advanced: ["calling-ai-apis-with-python", "rest-apis", "api-authentication", "model-apis"]
+  },
+  "Digital foundations": {
+    beginner: ["what-is-an-api", "what-is-json", "html-and-css", "git"],
+    intermediate: ["github", "rest-apis", "json-validation", "sql"],
+    advanced: ["typescript", "react", "nodejs", "containers"]
+  },
+  "Cybersecurity & privacy": {
+    beginner: ["api-keys", "authentication-vs-authorization", "ai-privacy-and-security", "prompt-injection"],
+    intermediate: ["api-authentication", "oauth", "mcp-security", "integration-permissions"],
+    advanced: ["mcp-authorization", "red-teaming", "owasp-llm-top-10", "ai-governance"]
+  },
+  "Data & databases": {
+    beginner: ["sql", "postgresql", "mysql", "sqlite"],
+    intermediate: ["mongodb", "sql-vs-nosql", "json-schema", "json-validation"],
+    advanced: ["databases-for-ai-apps", "pgvector", "vector-databases", "choosing-a-vector-store"]
+  },
+  "Cloud & infrastructure": {
+    beginner: ["containers", "docker", "local-ai", "local-ai-vs-cloud-ai"],
+    intermediate: ["aws-fundamentals", "azure-fundamentals", "gcp-fundamentals", "cicd"],
+    advanced: ["gpus-and-ai-accelerators", "model-serving-and-inference", "vllm", "mlops"]
   }
 };
 export function recommendPath(topic, level, pages) {
@@ -26,10 +46,14 @@ export function recommendPath(topic, level, pages) {
 export const LEVEL_DETAILS = {
   beginner: 'Start here if these concepts are new to you. No previous AI experience required.',
   intermediate: 'Build on the basics and connect the concepts to practical applications.',
-  advanced: 'Explore implementation choices, trade-offs, and evaluation. Familiarity with the basics is recommended.'
+  advanced: 'Explore implementation choices, trade-offs, and deeper applications. Familiarity with the basics is recommended.'
 };
 export const TOPIC_GOALS = {
   'AI fundamentals': 'Understand how AI works, steer language models, and judge their results.',
   'Build AI agents': 'Follow the journey from model responses to tools, memory, and reliable workflows.',
-  'Learn programming': 'Explore languages and developer tools, then learn how applications connect to model APIs.'
+  'Learn programming': 'Build a foundation in programming languages, developer tools, and application development.',
+  'Digital foundations': 'Build confidence with the building blocks of modern digital products: APIs, data formats, websites, version control, and application architecture.',
+  'Cybersecurity & privacy': 'Understand practical security foundations, identity and access, privacy, and the risks that come with connected applications and AI.',
+  'Data & databases': 'Learn how structured data is represented, queried, stored, and retrieved across relational, document, and vector databases.',
+  'Cloud & infrastructure': 'Understand where applications run, how they are packaged and deployed, and the infrastructure behind modern AI systems.'
 };
