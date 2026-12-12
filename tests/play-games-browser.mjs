@@ -63,10 +63,10 @@ const expectBoard = (start, dirs, r) => { let s = fromValues(start); for (const 
 try {
   for (const [label, w, h, touch] of [['desktop', 1280, 900, false], ['mobile', 390, 844, true]]) {
     // ---------------- Play hub ----------------
-    await check(`${label}: Play hub shows Coming Soon with no game listings and no four-player Mahjong`, async () => {
+    await check(`${label}: Play hub points to GoVibeArcade with no local game listings and no four-player Mahjong`, async () => {
       const c = await ctxFor({ w, h, touch }); const p = c.page;
       await p.goto(base + 'play/', { waitUntil: 'networkidle' });
-      assert.match(await p.locator('main h1').innerText(), /coming soon/i);
+      assert.match(await p.locator('main h1').innerText(), /GoVibeArcade/);
       assert.equal(await p.locator(PLAY_GAME_HREFS.map(h => `main a[href="${h}"]`).join(',')).count(), 0, 'no game listings on the hub');
       assert.equal(await p.locator('a[href="mahjong/"]').count(), 0, 'no multiplayer Mahjong link'); assert.ok((await overflow(p)) <= 0, 'overflow');
       await p.goto(base + 'play/taiwan-mahjong/', { waitUntil: 'networkidle' }); await p.waitForSelector('#btnStart'); // games stay reachable at their own URLs
@@ -269,7 +269,7 @@ try {
       await p.goto(base + 'play/taiwan-mahjong/', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('#btnStart'); await p.click('#btnStart'); await p.waitForFunction(() => document.querySelectorAll('#hand .tile').length >= 16);
       assert.ok(await p.locator('#hand .tile').count() >= 16, 'Taiwanese Mahjong deals a hand offline');
       await p.goto(base + 'play/vibe-arcade/', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('[data-act="level"][data-g="vl"]');
-      await p.goto(base + 'play/', { waitUntil: 'domcontentloaded' }); assert.match(await p.locator('main h1').innerText(), /coming soon/i, 'Play hub loads offline');
+      await p.goto(base + 'play/', { waitUntil: 'domcontentloaded' }); assert.match(await p.locator('main h1').innerText(), /GoVibeArcade/, 'Play hub loads offline');
     } finally { await startServer(); }
     await closeCtx(c);
   });

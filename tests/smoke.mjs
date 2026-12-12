@@ -42,7 +42,7 @@ for (const file of ["tools/ai-prompt-builder.html","tools/prompt-improver.html",
 for (const marker of ["knowledgeEntries","function scoreIntent","function intentResults","Learn","Lab"]) if (!discovery.includes(marker)) failures.push(`Discovery foundation missing: ${marker}`);
 for (const marker of ["Tools. Learn. Labs. Play.","learn/","id=\"labs\"","id=\"play\""]) if (!html.includes(marker)) failures.push(`Product pillar missing: ${marker}`);
 const learnPage=readFileSync("learn/index.html","utf8");
-for (const marker of ["Python","JavaScript","React","Node.js","SQL","Regex","Git & GitHub","APIs & OAuth"]) if (!learnPage.includes(marker)) failures.push(`Learn hub missing: ${marker}`);
+for (const marker of ["Python","JavaScript","React","Node.js","SQL","Regex","Git & GitHub","APIs & OAuth"]) if (!learnPage.replace(/&amp;/g,"&").includes(marker)) failures.push(`Learn hub missing: ${marker}`);
 for (const marker of ["const growthPages=","const relatedTools=","function relatedToolMarkup","function shareToolMarkup"]) if (!v2.includes(marker)) failures.push(`Growth loop missing: ${marker}`);
 for (const file of requiredFiles) if (!existsSync(file)) failures.push(`Missing file: ${file}`);
 for (const id of expectedTools) {
