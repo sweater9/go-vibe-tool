@@ -229,3 +229,6 @@ input[type=range]{width:100%;height:32px}
 /* Offline indicator: the top bar is full on phones and tablets, so there it sits beside the welcome heading instead. */
 @media (max-width:900px){.topbar .gvt-offline{display:none}}
 @media (min-width:901px){.welcome .gvt-offline{display:none}}
+/* The Find button keeps its name for screen readers but shows only a magnifier on phones, so it is not cut off the toolbar */
+#pdfFindButton .find-ico{display:none}
+@media (max-width:480px){#pdfFindButton{min-width:44px;padding-inline:12px;justify-content:center}#pdfFindButton .find-ico{display:block}#pdfFindButton .find-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
