@@ -27,9 +27,9 @@ function makeCaches() {
 }
 
 function boot({ online = true, network = () => { throw new Error('offline'); }, caches = makeCaches(), cachesOverride } = {}) {
-  const handlers = {}, state = { claimed: false, skipped: false, fetches: [], inFlight: 0, maxInFlight: 0 };
+  const handlers = {}, state = { claimed: false, skipped: false, fetches: [], inFlight: 0, maxInFlight: 0, posted: [] };
   const sandbox = {
-    self: { addEventListener: (n, h) => (handlers[n] = h), navigator: { onLine: online }, clients: { claim: async () => { state.claimed = true; } }, skipWaiting: async () => { state.skipped = true; } },
+    self: { addEventListener: (n, h) => (handlers[n] = h), navigator: { onLine: online }, clients: { claim: async () => { state.claimed = true; }, matchAll: async () => [{ postMessage: m => state.posted.push(m) }] }, skipWaiting: async () => { state.skipped = true; } },
     location: { origin: ORIGIN }, URL, Response, Promise,
     fetch: async req => {
       const url = typeof req === 'string' ? new URL(req, ORIGIN + '/').href : req.url;
@@ -49,11 +49,17 @@ function boot({ online = true, network = () => { throw new Error('offline'); }, 
     return response;
   }
   const lifecycle = async name => { let p; handlers[name]({ waitUntil: x => { p = x; } }); return p; };
-  return { sandbox, handlers, state, caches, dispatch, install: () => lifecycle('install'), activate: () => lifecycle('activate'), request, setOnline: v => { sandbox.self.navigator.onLine = v; } };
+  const message = async data => { let p; handlers.message({ data, waitUntil: x => { p = x; } }); return p; };
+  return { sandbox, handlers, state, caches, dispatch, install: () => lifecycle('install'), message, activate: () => lifecycle('activate'), request, setOnline: v => { sandbox.self.navigator.onLine = v; } };
 }
 const ok = (body, type = 'text/plain') => new Response(body, { status: 200, headers: { 'Content-Type': type } });
 const ASSETS = vm.runInNewContext('[' + source.match(/const ASSETS=\[([\s\S]*?)\];/)[1] + ']');
 const assetUrl = a => new URL(a, ORIGIN + '/').href;
+// The install step saves only what the home page loads; the big, rarely used files are saved later, on request from the page.
+const DEFER_FOLDERS = vm.runInNewContext(source.match(/const DEFER_FOLDERS=(\[[^\]]*\])/)[1]);
+const KEEP = new Set(vm.runInNewContext(source.match(/const KEEP_IN_INSTALL=new Set\((\[[^\]]*\])\)/)[1]));
+const isDeferred = a => !KEEP.has(a) && DEFER_FOLDERS.some(f => a.slice(2).startsWith(f));
+const INSTALL = ASSETS.filter(a => !isDeferred(a)), DEFERRED = ASSETS.filter(isDeferred);
 
 await test('cross-origin requests and non-GET requests are never intercepted', async () => {
   const sw = boot();
@@ -138,15 +144,40 @@ await test('respondWith never rejects: failing Cache API and no network yields a
   assert.equal((await sw.dispatch('/offline/', 'navigate')).type, 'error');
 });
 
-await test('install precaches every listed asset with bounded concurrency and then skips waiting', async () => {
+await test('install saves only the home page files, with bounded concurrency, and then skips waiting', async () => {
   const sw = boot({ network: url => ok('body:' + url) });
   await sw.install();
-  assert.equal(sw.state.fetches.length, ASSETS.length, 'every asset fetched exactly once');
+  assert.equal(sw.state.fetches.length, INSTALL.length, 'every install asset fetched exactly once, nothing deferred');
+  assert.ok(DEFERRED.length > 300 && INSTALL.length < 80, 'first visit stays small: ' + INSTALL.length + ' files now, ' + DEFERRED.length + ' later');
   const cached = [...sw.caches.stores.values()][0];
-  for (const a of ASSETS) assert.ok(cached.has(assetUrl(a)), 'precached ' + a);
+  for (const a of INSTALL) assert.ok(cached.has(assetUrl(a)), 'installed ' + a);
+  for (const a of DEFERRED) assert.ok(!cached.has(assetUrl(a)), 'not saved at install: ' + a);
   assert.ok(sw.state.maxInFlight <= 6, 'concurrency ' + sw.state.maxInFlight + ' must stay bounded');
-  assert.ok(sw.state.maxInFlight > 1, 'precaching still runs in parallel');
+  assert.ok(sw.state.maxInFlight > 1, 'saving still runs in parallel');
   assert.equal(sw.state.skipped, true);
+});
+
+await test('every file the home page loads is saved at install, never deferred', async () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const refs = [...html.matchAll(/(?:src|href)="([^"#?]+)/g)].map(m => m[1]).filter(u => !/^(https?:|mailto|tel|data:)/.test(u)).map(u => './' + u.replace(/^\.?\//, '')).filter(u => ASSETS.includes(u));
+  assert.ok(refs.length > 25, 'found the home page files: ' + refs.length);
+  for (const r of refs) assert.ok(INSTALL.includes(r), 'deferred but the home page loads it: ' + r);
+});
+
+await test('the rest is saved when the page asks, skips what is already cached, tolerates failures and tells the page', async () => {
+  const sw = boot({ network: url => (url.endsWith('avif_enc.wasm') ? new Response('', { status: 500 }) : ok('body:' + url)) });
+  await sw.install();
+  const before = sw.state.fetches.length;
+  await sw.message({ type: 'something-else' });
+  assert.equal(sw.state.fetches.length, before, 'other messages do nothing');
+  await sw.message({ type: 'gvt-precache-rest' });
+  const cached = [...sw.caches.stores.values()][0];
+  assert.equal(sw.state.fetches.length - before, DEFERRED.length, 'each deferred file fetched once');
+  assert.equal(DEFERRED.filter(a => cached.has(assetUrl(a))).length, DEFERRED.length - 1, 'one failing file is skipped, the others are saved');
+  assert.equal(JSON.stringify(sw.state.posted), JSON.stringify([{ type: 'gvt-precache-done' }]));
+  const again = sw.state.fetches.length;
+  await sw.message({ type: 'gvt-precache-rest' });
+  assert.equal(sw.state.fetches.length - again, 1, 'only the file that failed is tried again');
 });
 
 await test('install fails (and the old worker stays) when any precached asset is not OK', async () => {

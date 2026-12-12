@@ -399,12 +399,26 @@ const plain=r=>r.redirected?r.blob().then(b=>new Response(b,{status:r.status,sta
 /* Precache with bounded concurrency. Launching hundreds of fetch+put calls at once starves the first page's own requests
    (Firefox, fresh profile) and widens the window in which an immediate navigation tears down intercepted loads. */
 const PRECACHE_CONCURRENCY=6;
-async function precache(){
- const cache=await caches.open(CACHE),queue=[...ASSETS];
- const worker=async()=>{for(let asset;(asset=queue.shift())!==undefined;){const response=await fetch(asset);if(!response.ok)throw new Error("precache failed: "+asset);await cache.put(asset,await plain(response))}};
- await Promise.all(Array.from({length:Math.min(PRECACHE_CONCURRENCY,queue.length)},worker));
+/* First visit speed: install saves only what the home page itself loads (about 180 KB compressed). The large, rarely used files
+   (search data, image encoder, tool and game pages) are saved after the page is idle, when it sends "gvt-precache-rest". Files the
+   home page references stay in the install step even when they sit in these folders. */
+const DEFER_FOLDERS=["knowledge/","vendor/","play/","labs/","learn/","tools/"]; // without ./ so the build check does not read them as files
+const KEEP_IN_INSTALL=new Set(["./tools/pdf-tools/pdf-core.js","./tools/file-media/file-media-tools.js","./tools/v9-media/register.js","./tools/pdf-editor/register.js","./tools/pdf-compare/register.js","./play/continue.js"]);
+const isDeferred=asset=>!KEEP_IN_INSTALL.has(asset)&&DEFER_FOLDERS.some(folder=>asset.slice(2).startsWith(folder));
+const INSTALL_ASSETS=ASSETS.filter(asset=>!isDeferred(asset)),DEFERRED_ASSETS=ASSETS.filter(isDeferred);
+async function saveAssets(list,concurrency,strict){
+ const cache=await caches.open(CACHE),queue=[...list];
+ const worker=async()=>{for(let asset;(asset=queue.shift())!==undefined;){
+  if(!strict&&await cache.match(asset))continue;
+  try{const response=await fetch(asset);if(!response.ok)throw new Error("precache failed: "+asset);await cache.put(asset,await plain(response))}
+  catch(error){if(strict)throw error}}};
+ await Promise.all(Array.from({length:Math.min(concurrency,queue.length)},worker));
 }
+const precache=()=>saveAssets(INSTALL_ASSETS,PRECACHE_CONCURRENCY,true);
+let savingRest=null;
+const precacheRest=()=>savingRest||(savingRest=saveAssets(DEFERRED_ASSETS,2,false).then(()=>self.clients.matchAll()).then(clients=>clients.forEach(client=>client.postMessage({type:"gvt-precache-done"}))).finally(()=>{savingRest=null}));
 self.addEventListener("install",event=>event.waitUntil(precache().then(()=>self.skipWaiting())));
+self.addEventListener("message",event=>{if(event.data&&event.data.type==="gvt-precache-rest")event.waitUntil(precacheRest())});
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&!key.startsWith(MEDIA_CACHE_PREFIX)).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 /* Navigations with new query strings must reuse their own cached document, not the home fallback. */
 const lookupCached=async request=>{

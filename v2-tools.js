@@ -433,7 +433,12 @@ document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/
 renderCatalog();
 // Recalculate after every tool bundle has loaded; V2.1 appends its tools later in the document.
 document.addEventListener("DOMContentLoaded",()=>{renderCatalog();renderDiscoveryShelf()});
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker"in navigator){
+ /* The worker installs only the home page files. Once the page has loaded and the browser is idle, ask it to save the rest for offline use (skipped on Data Saver or 2G). */
+ const saveRestOffline=registration=>{const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return;const go=()=>{const w=registration.active;if(w)w.postMessage({type:"gvt-precache-rest"})};setTimeout(()=>"requestIdleCallback"in window?requestIdleCallback(go,{timeout:10000}):go(),3000)};
+ navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="gvt-precache-done"&&window.GVTOffline)window.GVTOffline.refresh()});
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(saveRestOffline).catch(()=>{}));
+}
 
 function promptBuilderTemplate(){
  const sections=[
