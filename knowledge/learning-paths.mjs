@@ -44,7 +44,7 @@ export function recommendPath(topic, level, pages) {
 }
 
 export const LEVEL_DETAILS = {
-  beginner: 'Start here if these concepts are new to you. No previous AI experience required.',
+  beginner: 'Start here if these concepts are new to you. No previous experience required.',
   intermediate: 'Build on the basics and connect the concepts to practical applications.',
   advanced: 'Explore implementation choices, trade-offs, and deeper applications. Familiarity with the basics is recommended.'
 };
