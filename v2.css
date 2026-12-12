@@ -138,3 +138,13 @@ header{box-shadow:0 8px 30px rgba(26,22,67,.04)}.eyebrow{background:linear-gradi
  #workspace:has(#pdfFiles) .tabs{gap:5px}
  #workspace:has(#pdfFiles) .tabs button{font-size:13px;padding:10px 2px}
 }
+.pdf-list{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.pdf-list:empty{display:none}
+.pdf-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.pdf-item.bad{border-color:#b3261e;background:#fdf1ef}
+.pdf-name{display:grid;min-width:0;gap:2px}
+.pdf-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf-name small{color:#555;overflow-wrap:anywhere}
+.pdf-btns{display:flex;gap:6px;flex:none}
+.pdf-btns .btn{margin:0;padding:6px 12px;min-height:36px}
+@media(max-width:560px){.pdf-item{flex-direction:column;align-items:stretch}.pdf-btns{justify-content:flex-end}}
