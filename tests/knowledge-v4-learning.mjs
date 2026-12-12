@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PATHS, LEVELS, recommendPath } from "../knowledge/learning-paths.mjs";
+import { PATHS, LEVELS, TOPIC_GOALS, recommendPath } from "../knowledge/learning-paths.mjs";
 import fs from "node:fs";
 const index=JSON.parse(fs.readFileSync(new URL("../knowledge/search-index.json",import.meta.url),"utf8"));
 for (const [topic, levels] of Object.entries(PATHS)) {
@@ -13,6 +13,7 @@ for (const [topic, levels] of Object.entries(PATHS)) {
 assert.deepEqual(recommendPath("unknown","beginner",index.pages),[]);
 assert.deepEqual(recommendPath("AI fundamentals","unknown",index.pages),[]);
 assert.equal(Object.keys(PATHS).length,7,"learning catalogue exposes seven subjects");
+assert.deepEqual(Object.keys(TOPIC_GOALS).sort(),Object.keys(PATHS).sort(),"every subject has a learning goal");
 console.log("V4 learning path recommendations: PASS");
 
 const { emptyState, sanitizeState, updateProgress, pathProgress, pathKey, createProgressStore, STORAGE_KEY } = await import('../knowledge/learning-progress.mjs');
