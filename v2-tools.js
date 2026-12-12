@@ -174,9 +174,10 @@ function passwordTemplate(){
 function pdfTemplate(){
  return '<div class="result"><strong>PDF editor</strong><p>Preview, annotate, reorder, rotate and delete pages, then export your edited PDF. Existing merge, split, rotate and optimize tools remain below.</p><a class="btn" href="tools/pdf-editor/" target="_blank" rel="noopener">Open PDF editor ↗</a></div>'+
  '<div class="tabs"><button class="active" onclick="pdfMode(\'merge\',this)">Merge</button><button onclick="pdfMode(\'split\',this)">Split</button><button onclick="pdfMode(\'rotate\',this)">Rotate</button><button onclick="pdfMode(\'optimize\',this)">Optimize</button></div>'+
- '<div class="dropzone"><strong>Select PDF file(s)</strong><p id="pdfHelp">Choose two or more files in the order you want to merge.</p><input aria-label="Choose PDF files" id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple onchange="pdfClearDownload();document.getElementById(\'pdfStatus\').textContent=\'Files selected. Select Process PDF locally to create a download.\'"></div>'+
+ '<div class="dropzone" ondragover="event.preventDefault()" ondrop="event.preventDefault();pdfAddFiles(event.dataTransfer.files)"><strong>Select PDF file(s)</strong><p id="pdfHelp">Choose two or more files, or drop them here. Put them in the order you want with the arrows.</p><input aria-label="Choose PDF files" id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple onchange="pdfAddFiles(this.files);this.value=\'\'"></div>'+
+ '<ol id="pdfList" class="pdf-list" aria-label="Selected PDF files"></ol>'+
  '<p id="pdfOptimizeNote" class="note hidden">Optimize rebuilds PDF structure locally; file size may not decrease. Images are not recompressed.</p>'+ 
- '<div id="pdfOptions"><div id="splitOption" class="hidden">'+input("pdfRange","Page ranges","1-2,4")+'<p class="note">Examples: 1-3 or 1,3,5-7.</p></div><div id="rotateOption" class="hidden">'+select("pdfRotation","Rotate all pages by",["90","180","270"])+'</div></div>'+
+ '<div id="pdfOptions"><div id="splitOption" class="hidden">'+input("pdfRange","Pages to keep","1-2,4")+'<p class="note">Examples: 1-3, or 1,3,5-7, or 5- for page 5 to the end.</p></div><div id="rotateOption" class="hidden">'+select("pdfRotation","Rotate by",[["90","90° clockwise"],["180","180°"],["270","90° counter-clockwise"]])+input("pdfRotatePages","Pages to rotate (leave blank for every page)","")+'</div><div id="stripOption" class="hidden"><label class="note"><input id="pdfStrip" type="checkbox"> Remove title, author and other document info from the result</label></div></div>'+
  '<div class="actions"><button class="btn" onclick="processPDF()">Process PDF locally</button></div><div id="pdfStatus" class="result" role="status" aria-live="polite">No PDF has been read yet.</div><div id="pdfDownloadArea" class="actions"><a id="pdfDownloadLink" class="btn alt" aria-disabled="true" download="processed.pdf">Download processed PDF (process first)</a></div>';
 }
 function signatureTemplate(){
@@ -334,24 +335,51 @@ function passwordStrength(v){let pool=0;if(/[a-z]/.test(v))pool+=26;if(/[A-Z]/.t
 function copyPassword(){const v=$("#passwordOutput").textContent;if(v)navigator.clipboard?.writeText(v)}
 
 /* Client-side PDF workbench */
-let pdfAction="merge";
-function pdfMode(mode,button){pdfClearDownload();pdfAction=mode;button.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));$("#splitOption").classList.toggle("hidden",mode!=="split");$("#pdfOptimizeNote").classList.toggle("hidden",mode!=="optimize");$("#rotateOption").classList.toggle("hidden",mode!=="rotate");$("#pdfFiles").multiple=mode==="merge";$("#pdfHelp").textContent=mode==="merge"?"Choose two or more files in the order you want to merge.":mode==="split"?"Choose one PDF and select the pages to extract.":mode==="rotate"?"Choose one PDF; every page will be rotated.":"Choose one PDF to rebuild its internal structure; significant size reduction is not guaranteed."}
-function parsePageRanges(value,max){
- const pages=new Set();for(const part of value.split(",")){const p=part.trim();if(!p)continue;if(p.includes("-")){let[a,b]=p.split("-").map(Number);if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>max)throw Error("Invalid page range: "+p);for(let i=a;i<=b;i++)pages.add(i-1)}else{const n=Number(p);if(!Number.isInteger(n)||n<1||n>max)throw Error("Invalid page: "+p);pages.add(n-1)}}if(!pages.size)throw Error("Choose at least one page.");return[...pages]
-}
+let pdfAction="merge",pdfQueue=[];
+const PDF_HELP={merge:"Choose two or more files, or drop them here. Put them in the order you want with the arrows.",split:"Choose one PDF, then type the pages to keep.",rotate:"Choose one PDF. Rotate every page, or only the pages you list.",optimize:"Choose one PDF to rebuild its internal structure. A big size reduction is not guaranteed."};
+function pdfMode(mode,button){pdfClearDownload();pdfAction=mode;button.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));$("#splitOption").classList.toggle("hidden",mode!=="split");$("#pdfOptimizeNote").classList.toggle("hidden",mode!=="optimize");$("#rotateOption").classList.toggle("hidden",mode!=="rotate");$("#stripOption").classList.toggle("hidden",mode!=="rotate"&&mode!=="optimize");$("#pdfFiles").multiple=mode==="merge";$("#pdfHelp").textContent=PDF_HELP[mode];if(mode!=="merge"&&pdfQueue.length>1)pdfQueue=pdfQueue.slice(0,1);pdfRenderList()}
 let pdfResultUrl=null;
 function pdfClearDownload(){
  if(pdfResultUrl){URL.revokeObjectURL(pdfResultUrl);pdfResultUrl=null}
  const area=$("#pdfDownloadArea");if(area)area.classList.remove("hidden");
  const link=$("#pdfDownloadLink");if(link){link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.classList.add("alt");link.textContent="Download processed PDF (process first)"}
 }
+/* Read one PDF with a plain-language error. Returns the loaded document. */
+async function pdfRead(file){
+ const core=window.GVTPdfCore;if(!file.size)throw Error(core.friendlyError(Error("empty"),file.name));
+ try{return await PDFLib.PDFDocument.load(await file.arrayBuffer())}catch(e){throw Error(core.friendlyError(e,file.name))}
+}
+async function pdfAddFiles(list){
+ pdfClearDownload();const status=$("#pdfStatus"),core=window.GVTPdfCore;let added=[...list||[]];if(!added.length)return;
+ const skipped=added.filter(f=>!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf");added=added.filter(f=>!skipped.includes(f));
+ if(!added.length){status.textContent="Only PDF files can be used here. Skipped: "+skipped.map(f=>f.name).join(", ")+".";return}
+ if(pdfAction!=="merge")pdfQueue=[],added=added.slice(0,1);
+ try{await loadLocalVendor("pdf")}catch(_){status.textContent="The local PDF component could not load. Please retry.";return}
+ status.textContent="Reading "+core.plural(added.length,"file")+"…";
+ for(const file of added){const item={file,pages:null,error:null};pdfQueue.push(item);try{item.pages=(await pdfRead(file)).getPageCount()}catch(e){item.error=e.message}}
+ pdfRenderList();const bad=pdfQueue.filter(q=>q.error).length;
+ status.textContent=(bad?(bad===1?"1 file cannot be used; remove it":bad+" files cannot be used; remove them")+" to continue. ":"")+(skipped.length?"Skipped non-PDF: "+skipped.map(f=>f.name).join(", ")+". ":"")+(bad?"":"Ready. Select Process PDF locally to create a download.")
+}
+function pdfMove(i,d){const j=i+d;if(j<0||j>=pdfQueue.length)return;pdfClearDownload();[pdfQueue[i],pdfQueue[j]]=[pdfQueue[j],pdfQueue[i]];pdfRenderList();const b=$("#pdfList").children[j]?.querySelector('[data-pdf-move="'+d+'"]');if(b&&!b.disabled)b.focus()}
+function pdfRemove(i){pdfClearDownload();pdfQueue.splice(i,1);pdfRenderList();$("#pdfStatus").textContent=pdfQueue.length?"Ready. Select Process PDF locally to create a download.":"No PDF has been read yet."}
+function pdfRenderList(){
+ const ol=$("#pdfList");if(!ol)return;const core=window.GVTPdfCore,merge=pdfAction==="merge";
+ ol.innerHTML=pdfQueue.map((q,i)=>'<li class="pdf-item'+(q.error?' bad':'')+'"><span class="pdf-name"><strong>'+esc(q.file.name)+'</strong><small>'+(q.error?esc(q.error):core.plural(q.pages,"page")+" · "+core.formatSize(q.file.size))+'</small></span><span class="pdf-btns">'+
+  (merge&&pdfQueue.length>1?'<button type="button" class="btn alt" data-pdf-move="-1" aria-label="Move '+esc(q.file.name)+' up"'+(i===0?' disabled':'')+' onclick="pdfMove('+i+',-1)">↑</button><button type="button" class="btn alt" data-pdf-move="1" aria-label="Move '+esc(q.file.name)+' down"'+(i===pdfQueue.length-1?' disabled':'')+' onclick="pdfMove('+i+',1)">↓</button>':'')+
+  '<button type="button" class="btn alt" aria-label="Remove '+esc(q.file.name)+'" onclick="pdfRemove('+i+')">Remove</button></span></li>').join("")
+}
 async function processPDF(){
- pdfClearDownload();const files=[...$("#pdfFiles").files],status=$("#pdfStatus");if(!files.length)return status.textContent="Choose at least one PDF.";try { await loadLocalVendor('pdf'); } catch (_) { status.textContent="The local PDF component could not load. Please retry."; return; }
- status.textContent="Processing locally…";try{const{PDFDocument,degrees}=PDFLib;let out,name;
-  if(pdfAction==="merge"){if(files.length<2)throw Error("Choose at least two PDFs to merge.");out=await PDFDocument.create();for(const file of files){const source=await PDFDocument.load(await file.arrayBuffer());const pages=await out.copyPages(source,source.getPageIndices());pages.forEach(p=>out.addPage(p))}name="merged.pdf"}
-  else{const source=await PDFDocument.load(await files[0].arrayBuffer());if(pdfAction==="split"){out=await PDFDocument.create();const indices=parsePageRanges($("#pdfRange").value,source.getPageCount()),pages=await out.copyPages(source,indices);pages.forEach(p=>out.addPage(p));name="extracted-pages.pdf"}else if(pdfAction==="rotate"){source.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+(+$("#pdfRotation").value||90))%360)));out=source;name="rotated.pdf"}else{out=source;name="optimized.pdf"}}
-  const bytes=await out.save({useObjectStreams:true,addDefaultPage:false});pdfResultUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));const link=$("#pdfDownloadLink");link.href=pdfResultUrl;link.download=name;link.removeAttribute("aria-disabled");link.classList.remove("alt");link.textContent="Download "+name+" ↓";$("#pdfDownloadArea").classList.remove("hidden");const original=files.reduce((n,f)=>n+f.size,0);status.textContent="Ready to download · "+out.getPageCount()+" page(s) · "+formatBytes(bytes.length)+(pdfAction==="optimize"?" · "+Math.round((1-bytes.length/original)*100)+"% size change. Optimization rebuilds PDF objects; image-heavy files may not become smaller.":"");
- }catch(e){status.textContent="Could not process this PDF: "+(e.message||"The file may be encrypted or damaged.")}
+ pdfClearDownload();const status=$("#pdfStatus"),core=window.GVTPdfCore;
+ if(!pdfQueue.length)return status.textContent=pdfAction==="merge"?"Choose at least two PDFs to merge.":"Choose a PDF first.";
+ if(pdfQueue.some(q=>q.error))return status.textContent="Remove the file(s) marked as unreadable, then try again.";
+ if(pdfAction==="merge"&&pdfQueue.length<2)return status.textContent="Choose at least two PDFs to merge.";
+ try { await loadLocalVendor('pdf'); } catch (_) { status.textContent="The local PDF component could not load. Please retry."; return; }
+ status.textContent="Processing locally…";try{const{PDFDocument,PDFName,degrees}=PDFLib,files=pdfQueue.map(q=>q.file);let out,suffix;
+  if(pdfAction==="merge"){out=await PDFDocument.create();for(const file of files){const source=await pdfRead(file);const pages=await out.copyPages(source,source.getPageIndices());pages.forEach(p=>out.addPage(p))}suffix="merged"}
+  else{const source=await pdfRead(files[0]),count=source.getPageCount();if(pdfAction==="split"){out=await PDFDocument.create();const indices=core.parsePageRanges($("#pdfRange").value,count),pages=await out.copyPages(source,indices);pages.forEach(p=>out.addPage(p));suffix="pages"}else if(pdfAction==="rotate"){const chosen=new Set(core.parsePageRanges($("#pdfRotatePages").value,count,true)),by=+$("#pdfRotation").value||90;source.getPages().forEach((p,i)=>{if(chosen.has(i))p.setRotation(degrees((p.getRotation().angle+by)%360))});out=source;suffix="rotated"}else{out=source;suffix="optimized"}
+   if(out===source&&$("#pdfStrip").checked){out.setTitle("");out.setAuthor("");out.setSubject("");out.setKeywords([]);out.setCreator("");out.setProducer("");out.catalog.delete(PDFName.of("Metadata"));const info=out.context.lookup(out.context.trailerInfo.Info);if(info&&info.keys)for(const k of [...info.keys()])info.delete(k)}}
+  const bytes=await out.save({useObjectStreams:true,addDefaultPage:false}),name=core.outputName(files[0].name,suffix);pdfResultUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));const link=$("#pdfDownloadLink");link.href=pdfResultUrl;link.download=name;link.removeAttribute("aria-disabled");link.classList.remove("alt");link.textContent="Download "+name+" ↓";$("#pdfDownloadArea").classList.remove("hidden");const original=files.reduce((n,f)=>n+f.size,0);status.textContent="Ready to download · "+core.plural(out.getPageCount(),"page")+" · "+core.formatSize(bytes.length)+(pdfAction==="optimize"?" · "+core.sizeChangeText(original,bytes.length):"");
+ }catch(e){status.textContent="Could not process this PDF: "+(e.message||"The file may be damaged.")}
 }
 
 /* Email signature builder */

@@ -23,6 +23,7 @@ const ASSETS=[
   "./tools/pdf-compare/register.js",
   "./tools.js",
   "./v2-tools.js",
+  "./tools/pdf-tools/pdf-core.js",
   "./v21-tools.js",
   "./prompt-improver-core.js",
   "./v6-tools.js",
