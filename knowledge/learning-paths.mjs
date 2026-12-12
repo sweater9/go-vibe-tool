@@ -24,7 +24,7 @@ export const PATHS = {
   "Cybersecurity & privacy": {
     beginner: ["api-keys", "authentication-vs-authorization", "ai-privacy-and-security", "prompt-injection"],
     intermediate: ["api-authentication", "oauth", "mcp-security", "integration-permissions"],
-    advanced: ["mcp-authorization", "red-teaming", "owasp-llm-top-10", "ai-governance"]
+    advanced: ["mcp-authorization", "red-teaming", "oauth", "ai-governance"]
   },
   "Data & databases": {
     beginner: ["sql", "postgresql", "mysql", "sqlite"],
@@ -34,7 +34,7 @@ export const PATHS = {
   "Cloud & infrastructure": {
     beginner: ["containers", "docker", "local-ai", "local-ai-vs-cloud-ai"],
     intermediate: ["aws-fundamentals", "azure-fundamentals", "gcp-fundamentals", "cicd"],
-    advanced: ["gpus-and-ai-accelerators", "model-serving-and-inference", "vllm", "mlops"]
+    advanced: ["gpus-and-ai-accelerators", "model-serving-and-inference", "quantization", "mlops"]
   }
 };
 export function recommendPath(topic, level, pages) {
