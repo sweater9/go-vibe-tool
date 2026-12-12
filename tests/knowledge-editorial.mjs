@@ -5,9 +5,9 @@ const failures = [];
 const need = (ok, msg) => { if (!ok) failures.push(msg); };
 
 const home = K("index.html");
-need(/<h1>Explore Artificial Intelligence<\/h1>/.test(home), "home H1 must be 'Explore Artificial Intelligence'");
-need(home.includes("Explore modern artificial intelligence through free, clear, and accessible guides that explain complex AI concepts in simple, practical language."), "home lede must match the approved copy");
-need(/<title>Knowledge: Artificial Intelligence Guides/.test(home), "home title must use the professional title");
+need(/<h1>Explore technology, AI and digital skills<\/h1>/.test(home), "home H1 must introduce the broader Learning Hub");
+need(home.includes("Build practical knowledge at your own pace with free learning paths and clear guides for curious adults, students and professionals."), "home lede must match the approved Learning Hub copy");
+need(/<title>GoVibe Learning: Free Technology and Digital Skills Guides/.test(home), "home title must use the Learning Hub title");
 
 // Chrome (everything except article bodies) must avoid informal wording and unverified privacy claims.
 const chrome = [home, K("glossary.html"), K("search.js")].join("\n");
