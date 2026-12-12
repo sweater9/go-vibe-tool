@@ -49,7 +49,7 @@ jobs:
           node --test tests/v9-media.mjs tests/v9-utilities.mjs | tee artifacts/v9-media/unit.log
           node scripts/build-static.mjs | tee artifacts/v9-media/build.log
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: v9-media-unit-build-${{ github.sha }}
           path: artifacts/v9-media/
@@ -90,7 +90,7 @@ jobs:
           set -o pipefail
           node tests/v9-media-browser.mjs ${{ matrix.engine }} 2>&1 | tee artifacts/v9-media/dist.log
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: v9-media-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/v9-media/

@@ -46,7 +46,7 @@ jobs:
           test "$code" -eq 1
           node tests/v8-studio-diagnostics-artifacts.mjs artifacts/studios-diagnostics-probe-firefox
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: studio-lifecycle-${{ matrix.engine }}
           path: |

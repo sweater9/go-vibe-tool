@@ -43,7 +43,7 @@ jobs:
           SITE_ROOT: dist
           V9_BIG_FILE_MIB: '300'
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: v9-agent1-${{ matrix.engine }}
           path: artifacts/v9-agent1-${{ matrix.engine }}/

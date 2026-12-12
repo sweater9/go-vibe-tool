@@ -38,7 +38,7 @@ jobs:
           echo "failed suites =${failed:- none}"
           [ -z "$failed" ]
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: stabilization-${{ matrix.engine }}
           path: artifacts/

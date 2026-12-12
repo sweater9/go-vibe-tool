@@ -37,7 +37,7 @@ jobs:
       - name: No test was skipped
         run: "! grep -E '^# skipped [1-9]' engine.log"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: pdf-editor-v2-engine-${{ github.sha }}
           path: engine.log
@@ -87,7 +87,7 @@ jobs:
           [ -z "$failed" ] && ! grep -q "SKIPPED" artifacts/logs/pdf-editor-v2.log
         shell: bash
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: pdf-editor-v2-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/
@@ -147,7 +147,7 @@ jobs:
           test ${PIPESTATUS[0]} -eq 0
         shell: bash
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: pdf-editor-v2-preview-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/
