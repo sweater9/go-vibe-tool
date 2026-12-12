@@ -170,7 +170,8 @@
 
 /* ---------- About ---------- */
 /* Music & Audio row: six GoVibeMix tools that open on govibemix.com (same card pattern as the Play hub's arcade cards) */
-.mix-all{color:var(--v);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.mix-all{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--v);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.mix .sh{align-items:center}
 .mix-all:hover{text-decoration:underline}
 .mix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .mx{display:flex;flex-direction:column;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r-l);text-decoration:none;color:var(--ink);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
