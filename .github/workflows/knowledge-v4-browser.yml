@@ -42,7 +42,7 @@ jobs:
           KNOWLEDGE_ARTIFACTS="$RUNNER_TEMP/v4-artifacts" \
           node tests/knowledge-v4-browser.mjs "$ENGINE"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: knowledge-v4-${{ matrix.browser }}
           path: ${{ runner.temp }}/v4-artifacts/

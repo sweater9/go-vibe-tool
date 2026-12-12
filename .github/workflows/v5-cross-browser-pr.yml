@@ -112,7 +112,7 @@ jobs:
           (cd v8-baseline && MAINTENANCE_ARTIFACTS="$GITHUB_WORKSPACE/artifacts/maint-baseline" node tests/v5-maintenance-browser.mjs ${{ matrix.browser }} > "$GITHUB_WORKSPACE/artifacts/maint-baseline.log" 2>&1; echo "baseline exit $?")
           MAINTENANCE_ARTIFACTS="$GITHUB_WORKSPACE/artifacts/maint-candidate" node tests/v5-maintenance-browser.mjs ${{ matrix.browser }} > artifacts/maint-candidate.log 2>&1; echo "candidate exit $?"
           node scripts/compare-maintenance.mjs artifacts/maint-baseline/results.json artifacts/maint-candidate/results.json
-      - if: always()
+      - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: v5-pr-browser-${{ matrix.browser }}

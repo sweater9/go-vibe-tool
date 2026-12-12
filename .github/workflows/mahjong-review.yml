@@ -52,7 +52,7 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node tests/mahjong-browser.mjs ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: mahjong-${{ matrix.browser }}
           path: artifacts/mahjong/

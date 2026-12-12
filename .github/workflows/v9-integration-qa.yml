@@ -60,7 +60,7 @@ jobs:
           npm run test:v9:dist | tee -a build.log
         shell: bash
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: v9-integration-unit-${{ github.sha }}
           path: |
@@ -111,7 +111,7 @@ jobs:
           echo "failed suites =${failed:- none}"
           [ -z "$failed" ]
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: v9-integration-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/
@@ -206,7 +206,7 @@ jobs:
           if [ -n "$new" ]; then echo "::error title=dist-browser A/B::NEW failures vs baseline: $new"; exit 1; fi
           echo "no new failures vs the V8 baseline"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: v8-regression-${{ matrix.engine }}-${{ github.sha }}
           path: artifacts/
