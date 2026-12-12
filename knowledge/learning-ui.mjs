@@ -37,7 +37,7 @@ async function init() {
   let storage;
   try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error('Unavailable'); }, setItem() { throw new Error('Unavailable'); } }; }
   const store = createProgressStore(storage);
-  let choice = validChoice(explicit.topic, explicit.level) ? explicit : store.state.selected || { topic: Object.keys(PATHS)[0], level: LEVELS[0] };
+  let choice = validChoice(explicit.topic, explicit.level) ? explicit : store.state.selected || { topic: 'Digital foundations', level: LEVELS[0] };
   store.update(choice.topic, choice.level, form ? {} : { visit: slug });
   const controls = node('div', null, 'kn-learning-controls');
   function select(label, values, selected) {
