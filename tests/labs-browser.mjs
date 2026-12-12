@@ -137,7 +137,7 @@ try {
   });
   if (!live) await check('offline: labs hub and labs load from the service-worker cache', async () => {
     const c = await ctxFor({ w: 390, h: 844, touch: true }); const p = c.page; await p.goto(base + 'labs/cyber/', { waitUntil: 'networkidle' });
-    await p.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
+    await p.evaluate(async () => { await navigator.serviceWorker.ready.then(r=>new Promise(res=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='gvt-precache-done')res()});r.active.postMessage({type:'gvt-precache-rest'});setTimeout(res,60000)})); if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
     await p.waitForFunction(async () => { const need = ['/labs/index.html', '/labs/shared/kit.js', '/labs/ai/ai-app.js', '/labs/cyber/cyber-engine.js', '/labs/science/index.html', '/labs/finance/finance-engine.js', '/labs/api-playground/scenario-app.js', '/labs/workflow/workflow-engine.js']; for (const n of await caches.keys()) { const k = (await (await caches.open(n)).keys()).map(r => new URL(r.url).pathname); if (need.every(x => k.includes(x))) return true; } return false; }, null, { timeout: 20000 });
     await stopServer();
     try {

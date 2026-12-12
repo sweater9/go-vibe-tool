@@ -242,7 +242,7 @@ try {
     const { page } = S;
     await page.goto(origin + URL_PATH);
     await page.evaluate(async () => { const c = await caches.open('govibetool-v8-7'); await c.put(location.origin + '/legacy-test.txt', new Response('old')); const s = await caches.open('govibetool-v8-10'); await s.put(location.origin + '/play/mahjong-solitaire/solitaire.js', new Response('stale')); });
-    await Promise.race([page.evaluate(async () => { await navigator.serviceWorker.ready; }), new Promise((_, r) => setTimeout(() => r(new Error('service worker never became ready')), 30000))]);
+    await Promise.race([page.evaluate(async () => { await navigator.serviceWorker.ready.then(r=>new Promise(res=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='gvt-precache-done')res()});r.active.postMessage({type:'gvt-precache-rest'});setTimeout(res,60000)})); }), new Promise((_, r) => setTimeout(() => r(new Error('service worker never became ready')), 30000))]);
     await page.waitForFunction(async (n) => (await (await caches.open(n)).keys()).length > 300, cacheName, { timeout: 90000 });
     await page.waitForFunction(async (n) => { const k = await caches.keys(); return k.includes(n) && !k.includes('govibetool-v8-7') && !k.includes('govibetool-v8-10'); }, cacheName, { timeout: 30000 });
     const cached = await page.evaluate(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname), cacheName);
@@ -256,7 +256,7 @@ try {
     const O = await open(390, 844);
     const { page } = O;
     await page.goto(origin + URL_PATH);
-    await Promise.race([page.evaluate(async () => { await navigator.serviceWorker.ready; }), new Promise((_, r) => setTimeout(() => r(new Error('service worker never became ready')), 30000))]);
+    await Promise.race([page.evaluate(async () => { await navigator.serviceWorker.ready.then(r=>new Promise(res=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='gvt-precache-done')res()});r.active.postMessage({type:'gvt-precache-rest'});setTimeout(res,60000)})); }), new Promise((_, r) => setTimeout(() => r(new Error('service worker never became ready')), 30000))]);
     await page.waitForFunction(async (n) => (await (await caches.open(n)).keys()).length > 300, cacheName, { timeout: 90000 });
     await page.reload();
     assert.ok(await page.evaluate(() => !!navigator.serviceWorker.controller), 'page must be controlled by the worker before going offline');

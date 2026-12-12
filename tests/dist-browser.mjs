@@ -91,14 +91,14 @@ try {
   });
   await check('service worker from dist precaches every listed asset and stays under the site scope', async () => {
     const c = await open({ w: 390, h: 844, touch: true }); await c.page.goto(base + 'labs/cyber/', { waitUntil: 'networkidle' });
-    await c.page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
+    await c.page.evaluate(async () => { await navigator.serviceWorker.ready.then(r=>new Promise(res=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='gvt-precache-done')res()});r.active.postMessage({type:'gvt-precache-rest'});setTimeout(res,60000)})); if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
     const listed = [...fs.readFileSync(path.join(dist, 'sw.js'), 'utf8').matchAll(/"(\.\/[^"]*)"/g)].map(m => m[1].slice(2)).filter(Boolean).map(p => '/' + p);
     await c.page.waitForFunction(async need => { for (const n of await caches.keys()) { const k = new Set((await (await caches.open(n)).keys()).map(r => new URL(r.url).pathname)); if (need.every(x => k.has(x))) return true; } return false; }, listed, { timeout: 30000 });
     assert.ok(listed.length >= 50); assert.equal(await c.page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).scope), base); await c.ctx.close();
   });
   if (!liveUrl) await check('offline from dist: installed site loads homepage, Labs, Play games and Taiwanese Mahjong with the server stopped', async () => {
     const c = await open({ w: 390, h: 844, touch: true }); await c.page.goto(base + 'labs/cyber/', { waitUntil: 'networkidle' });
-    await c.page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
+    await c.page.evaluate(async () => { await navigator.serviceWorker.ready.then(r=>new Promise(res=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='gvt-precache-done')res()});r.active.postMessage({type:'gvt-precache-rest'});setTimeout(res,60000)})); if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
     const need = ['/index.html', '/labs/index.html', '/labs/ai/index.html', '/labs/workflow/workflow-engine.js', '/play/2048/index.html', '/play/taiwan-mahjong/index.html', '/play/taiwan-mahjong/game.js'];
     await c.page.waitForFunction(async n => { for (const k of await caches.keys()) { const s = new Set((await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname)); if (n.every(x => s.has(x))) return true; } return false; }, need, { timeout: 30000 });
     await srv.stop();
