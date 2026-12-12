@@ -1,5 +1,6 @@
 import { PATHS, LEVELS, LEVEL_DETAILS, TOPIC_GOALS, recommendPath } from './learning-paths.mjs';
 import { createProgressStore, pathProgress, validChoice, STORAGE_KEY } from './learning-progress.mjs';
+import { ASSESSMENTS, gradeAssessment } from './learning-assessments.mjs';
 const form = document.querySelector('#kn-search-form');
 const params = new URLSearchParams(location.search);
 const slug = location.pathname.split('/').pop().replace(/\.html$/, '');
@@ -37,7 +38,7 @@ async function init() {
   let storage;
   try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error('Unavailable'); }, setItem() { throw new Error('Unavailable'); } }; }
   const store = createProgressStore(storage);
-  let choice = validChoice(explicit.topic, explicit.level) ? explicit : store.state.selected || { topic: Object.keys(PATHS)[0], level: LEVELS[0] };
+  let choice = validChoice(explicit.topic, explicit.level) ? explicit : store.state.selected || { topic: 'Digital foundations', level: LEVELS[0] };
   store.update(choice.topic, choice.level, form ? {} : { visit: slug });
   const controls = node('div', null, 'kn-learning-controls');
   function select(label, values, selected) {
@@ -78,6 +79,57 @@ async function init() {
         list.append(item);
       }
       content.append(actions, list);
+      const questions = ASSESSMENTS[subject] || [];
+      if (questions.length) {
+        const check = node('section', null, 'kn-learning-check');
+        check.setAttribute('aria-labelledby', 'kn-learning-check-title');
+        const checkTitle = node('h3', 'Quick knowledge check');
+        checkTitle.id = 'kn-learning-check-title';
+        check.append(checkTitle, node('p', 'Try these short questions to check your understanding. Your answers are evaluated in this browser and are not saved.'));
+        const fields = [];
+        questions.forEach((question, questionIndex) => {
+          const field = node('fieldset', null, 'kn-learning-question');
+          field.append(node('legend', question.question));
+          question.options.forEach((option, optionIndex) => {
+            const label = node('label', null, 'kn-learning-option');
+            const input = node('input');
+            input.type = 'radio';
+            input.name = 'kn-learning-question-' + questionIndex;
+            input.value = String(optionIndex);
+            input.required = true;
+            label.append(input, document.createTextNode(option));
+            field.append(label);
+          });
+          fields.push(field);
+          check.append(field);
+        });
+        const checkActions = node('div', null, 'kn-learning-actions');
+        const grade = node('button', 'Check answers', 'btn');
+        grade.type = 'button';
+        const retry = node('button', 'Try again', 'kn-learning-reset');
+        retry.type = 'button';
+        const feedback = node('div', null, 'kn-learning-feedback');
+        feedback.setAttribute('role', 'status');
+        feedback.setAttribute('aria-live', 'polite');
+        grade.addEventListener('click', () => {
+          const answers = fields.map(field => field.querySelector('input:checked')?.value);
+          if (answers.some(answer => answer === undefined)) {
+            feedback.textContent = 'Please answer all three questions before checking.';
+            return;
+          }
+          const result = gradeAssessment(subject, answers);
+          feedback.replaceChildren(node('p', result.score + ' of ' + result.total + ' correct.', 'kn-learning-score'));
+          result.results.forEach((item, index) => feedback.append(node('p', (item.correct ? 'Correct. ' : 'Review. ') + item.explanation)));
+        });
+        retry.addEventListener('click', () => {
+          fields.forEach(field => field.querySelectorAll('input').forEach(input => { input.checked = false; }));
+          feedback.textContent = '';
+          fields[0]?.querySelector('input')?.focus();
+        });
+        checkActions.append(grade, retry);
+        check.append(checkActions, feedback);
+        content.append(check);
+      }
     } else {
       const position = pages.findIndex(page => page.id === slug);
       content.append(node('p', `Step ${position + 1} of ${pages.length}`, 'kn-learning-step'));

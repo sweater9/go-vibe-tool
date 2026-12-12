@@ -58,6 +58,8 @@ ok('all three feature branches are wired: developer, file & media and studios as
   const list = new Set(precacheList());
   for (const f of ['v8-developer-core.js', 'v8-developer-tools.js', 'v8-developer.css', 'v8-regex-worker.js', 'tools/file-media/file-media-tools.js', 'tools/file-media/file-media.css', 'tools/file-media/fm-svg.js', 'tools/file-media/fm-image.js', 'tools/file-media/fm-table.js', 'vendor/svgo.browser.js', 'studios.html', 'studios.js', 'studios-routing.js']) assert.ok(list.has('./' + f), f + ' precached');
   for (const f of ['v8-developer-core.js', 'v8-developer-tools.js', 'tools/file-media/file-media-tools.js', 'studios-routing.js', 'v8-discovery.js']) assert.ok(html.includes('src="' + f + '"'), f + ' loaded by index.html');
+  assert.ok(list.has('./knowledge/learning-assessments.mjs'), 'learning assessment module precached for offline use');
+  assert.ok(read('knowledge/learning-ui.mjs').includes("from './learning-assessments.mjs'"), 'learning UI imports the precached assessment module');
   assert.ok(html.includes('href="v8-developer.css"') && html.includes('href="v8.css"'), 'stylesheets linked');
 });
 
