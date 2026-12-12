@@ -4,7 +4,7 @@ import fs from "node:fs";
 const index=JSON.parse(fs.readFileSync(new URL("../knowledge/search-index.json",import.meta.url),"utf8"));
 for (const [topic, levels] of Object.entries(PATHS)) {
   for (const level of LEVELS) {
-    assert.ok(levels[level]?.length>=3, topic+" "+level+" must have >=3 guides");
+    assert.equal(levels[level]?.length,4,topic+" "+level+" must have exactly four ordered guides");
     const result=recommendPath(topic,level,index.pages);
     assert.equal(result.length,levels[level].length,topic+" "+level+" has missing guide IDs");
     assert.equal(new Set(result.map(p=>p.id)).size,result.length);
@@ -12,6 +12,7 @@ for (const [topic, levels] of Object.entries(PATHS)) {
 }
 assert.deepEqual(recommendPath("unknown","beginner",index.pages),[]);
 assert.deepEqual(recommendPath("AI fundamentals","unknown",index.pages),[]);
+assert.equal(Object.keys(PATHS).length,7,"learning catalogue exposes seven subjects");
 console.log("V4 learning path recommendations: PASS");
 
 const { emptyState, sanitizeState, updateProgress, pathProgress, pathKey, createProgressStore, STORAGE_KEY } = await import('../knowledge/learning-progress.mjs');
