@@ -17,7 +17,7 @@ const panel = page.locator('#kn-v4-learning');
 const ready = () => panel.getByRole('status').filter({ hasText: /guides completed/ }).waitFor();
 const home = async (query = '') => { await page.goto(base + '/knowledge/' + query); await ready(); };
 try {
- await check('all nine paths have ordered valid guides at every level', async () => {
+ await check('all 21 subject-level paths have ordered valid guides', async () => {
   await home();
   for (const [topic, levels] of Object.entries(PATHS)) for (const level of LEVELS) {
    await panel.getByLabel('Learning subject').selectOption(topic);
@@ -26,6 +26,24 @@ try {
    assert.deepEqual(hrefs, levels[level]);
    assert.equal(await panel.locator('progress').getAttribute('max'), '4');
   }
+ });
+ await check('interactive knowledge checks grade answers, explain results and reset locally', async () => {
+  await home();
+  await panel.getByLabel('Learning subject').selectOption('Digital foundations');
+  await panel.getByLabel('Learning difficulty').selectOption('beginner');
+  const checkPanel = panel.locator('.kn-learning-check');
+  assert.equal(await checkPanel.count(),1);
+  await checkPanel.getByRole('button',{name:'Check answers'}).click();
+  assert.match(await checkPanel.innerText(),/answer all three questions/i);
+  await checkPanel.locator('fieldset').nth(0).locator('input').nth(0).check();
+  await checkPanel.locator('fieldset').nth(1).locator('input').nth(1).check();
+  await checkPanel.locator('fieldset').nth(2).locator('input').nth(0).check();
+  await checkPanel.getByRole('button',{name:'Check answers'}).click();
+  assert.match(await checkPanel.innerText(),/3 of 3 correct/);
+  assert.match(await checkPanel.innerText(),/An API defines/);
+  await checkPanel.getByRole('button',{name:'Try again'}).click();
+  assert.equal(await checkPanel.locator('input:checked').count(),0);
+  assert.equal(await checkPanel.locator('.kn-learning-feedback').innerText(),'');
  });
  await check('search result titles are visible without scrolling at 1280x800 and 375x800', async () => {
   for (const width of [1280, 375]) {
