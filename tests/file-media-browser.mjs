@@ -695,7 +695,7 @@ await check('privacy: using all four tools sends no data anywhere (only same-ori
 });
 await check('offline: after one online visit every tool still loads and works with the network off (SVGO, table, strip, WebP and AVIF)', async () => {
   const { ctx, page, errs } = await open();
-  await page.goto(base); await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); }); });
+  await page.goto(base); await page.evaluate(async () => { await navigator.serviceWorker.ready.then(r=>new Promise(res=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='gvt-precache-done')res()});r.active.postMessage({type:'gvt-precache-rest'});setTimeout(res,60000)})); if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); }); });
   await page.waitForFunction(async () => (await (await caches.keys()).length) > 0 && (await (await caches.open((await caches.keys())[0])).keys()).length > 50);
   // online run of AVIF so that its (non-precached) wasm is cached at runtime
   await openTool(page, 'image-batch-compressor'); const online = await genImage(page, { w: 64, h: 64, type: 'image/png', draw: NOISE });
