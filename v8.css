@@ -130,7 +130,7 @@
 .homepage .toolcard .tool-open{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:0;padding:10px 6px;text-align:left;background:none;color:var(--ink);border:0;border-radius:12px;box-shadow:none;filter:none;font-weight:inherit;align-self:stretch;transition:background .15s}
 .homepage .toolcard .tool-open:hover{background:var(--lav);filter:none;transform:none}
 .tc-text{min-width:0}
-.tc-text strong{display:block;font-size:14.5px;letter-spacing:-.01em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-text strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14.5px;letter-spacing:-.01em;line-height:1.3;overflow:hidden;overflow-wrap:anywhere}
 .tc-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:12.5px;line-height:1.4}
 .tc-go{display:inline-flex;align-items:center;gap:4px;color:#7d77b8;font-size:12.5px;font-weight:750;transition:color .15s,transform .15s}.tc-go .ic{width:16px;height:16px}
 .homepage .toolcard .tool-open:hover .tc-go{color:var(--v);transform:translateX(2px)}

@@ -418,7 +418,14 @@ const precache=()=>saveAssets(INSTALL_ASSETS,PRECACHE_CONCURRENCY,true);
 let savingRest=null;
 const precacheRest=()=>savingRest||(savingRest=saveAssets(DEFERRED_ASSETS,2,false).then(()=>self.clients.matchAll()).then(clients=>clients.forEach(client=>client.postMessage({type:"gvt-precache-done"}))).finally(()=>{savingRest=null}));
 self.addEventListener("install",event=>event.waitUntil(precache().then(()=>self.skipWaiting())));
-self.addEventListener("message",event=>{if(event.data&&event.data.type==="gvt-precache-rest")event.waitUntil(precacheRest())});
+/* A page's "Save for offline" button sends the files its feature needs. Only same-origin paths are saved, into this worker's cache. */
+const saveRequested=list=>saveAssets(list,2,false).then(()=>self.clients.matchAll()).then(clients=>clients.forEach(client=>client.postMessage({type:"gvt-save-done"})));
+const sameOriginPaths=list=>(Array.isArray(list)?list:[]).filter(a=>typeof a==="string").slice(0,600).map(a=>{try{const u=new URL(a,self.location.href);return u.origin===self.location.origin?u.pathname:null}catch(e){return null}}).filter(Boolean);
+self.addEventListener("message",event=>{
+ if(!event.data)return;
+ if(event.data.type==="gvt-precache-rest")event.waitUntil(precacheRest());
+ else if(event.data.type==="gvt-save-assets")event.waitUntil(saveRequested(sameOriginPaths(event.data.assets)));
+});
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&!key.startsWith(MEDIA_CACHE_PREFIX)).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 /* Navigations with new query strings must reuse their own cached document, not the home fallback. */
 const lookupCached=async request=>{

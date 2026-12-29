@@ -83,7 +83,7 @@ try{
    await home()});
   await check(`${width} Prompt Improver only under AI & Prompts`,async()=>{await home();
    await cp.locator('.cat-tile[data-cat="productivity"]').click();await cp.waitForSelector('#categoryTools .toolcard');assert.equal(await cp.locator('#categoryTools .toolcard[data-tool="prompt-improver"]').count(),0);await cp.locator('[data-back]').first().click();await cp.waitForSelector('.cat-tile');
-   await cp.locator('.cat-tile[data-cat="ai-prompts"]').click();await cp.waitForSelector('#categoryTools .toolcard');assert.equal(await cp.locator('#categoryTools .toolcard[data-tool="prompt-improver"]').count(),1);await home()});
+   await cp.locator('.cat-tile[data-cat="agentic-tools"]').click();await cp.waitForSelector('#categoryTools .toolcard');assert.equal(await cp.locator('#categoryTools .toolcard[data-tool="prompt-improver"]').count(),1);await home()});
   await check(`${width} category Open launches tool and close returns`,async()=>{await home();await cp.locator('.cat-tile[data-cat="developer"]').click();await cp.waitForSelector('#categoryTools .tool-open');await cp.locator('#categoryTools .tool-open').first().click();await cp.waitForSelector('#workspace.active');await cp.evaluate(()=>closeTool());assert.ok(!(await cp.locator('#workspace.active').count()));await home()});
   await check(`${width} favourites and recent persist`,async()=>{await page.fill('#toolSearch','json');await page.locator('#toolCatalog .favorite-btn').first().click();await page.fill('#toolSearch','');assert.ok(await page.locator('#discoveryShelf .shelf-label',{hasText:'Favourites'}).count());await page.reload();assert.ok(await page.locator('#discoveryShelf .shelf-label',{hasText:'Favourites'}).count());
    assert.ok(JSON.parse(await page.evaluate(()=>localStorage.getItem('it.discovery.favorites'))).length>=1)});
@@ -102,7 +102,7 @@ try{
   await check(`${width} no page errors`,async()=>assert.deepEqual(errs,[]));
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(300);await page.screenshot({path:`${dir}/home-${width}.png`,fullPage:false});
   if(width===375){await page.locator('.menu-toggle').click();await page.screenshot({path:`${dir}/menu-open-375.png`});}
-  if(width===1440||width===390){await page.locator('.cat-tile[data-cat="ai-prompts"]').click();await page.waitForTimeout(400);await page.screenshot({path:`${dir}/category-ai-prompts-${width}.png`});}
+  if(width===1440||width===390){await page.locator('.cat-tile[data-cat="agentic-tools"]').click();await page.waitForTimeout(400);await page.screenshot({path:`${dir}/category-agentic-prompts-${width}.png`});}
   await cctx.close();await ctx.tracing.stop(widthFails?{path:`${dir}/trace-${width}.zip`}:undefined);await ctx.close();
  }
  const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});const page=await ctx.newPage();await page.goto(base);

@@ -5,4 +5,8 @@
 .gvt-offline[data-state=online]::before{border-radius:1px;background:currentColor;transform:rotate(45deg) scale(.8)}
 .gvt-offline[data-state=checking]::before{border-style:dotted}
 .gvt-offline-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gvt-offline-save{all:unset;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:2px}
+.gvt-offline-save:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
+.gvt-offline-save:disabled{cursor:progress;text-decoration:none}
+.gvt-offline[data-state=download]{opacity:1}
 @media print{.gvt-offline{display:none}}

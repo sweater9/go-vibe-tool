@@ -1,12 +1,12 @@
 :root{
   --bg:#eef1f5;--panel:#ffffff;--panel2:#f6f8fb;--line:#d3dae4;--fg:#142033;--muted:#566579;
-  --accent:#2057d6;--accent-fg:#ffffff;--accent-soft:#e3ecff;--danger:#b42318;--ok:#067647;--warn:#8a5a00;--warn-bg:#fff4d6;
+  --accent:#5b3fe0;--accent-fg:#ffffff;--accent-soft:#efecff;--danger:#b42318;--ok:#067647;--warn:#8a5a00;--warn-bg:#fff4d6;
   --stage:#c9d0da;--shadow:0 1px 3px rgba(15,23,42,.18),0 8px 24px rgba(15,23,42,.12);--focus:#ff9f1c;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f1620;--panel:#17212e;--panel2:#1c2837;--line:#2e3d50;--fg:#e8eef6;--muted:#9fb0c3;
-  --accent:#6ea2ff;--accent-fg:#0b1730;--accent-soft:#1d3258;--danger:#ff8a80;--ok:#5fd6a0;--warn:#ffd279;--warn-bg:#3a2e10;
+  --accent:#a597ff;--accent-fg:#120f33;--accent-soft:#2a2358;--danger:#ff8a80;--ok:#5fd6a0;--warn:#ffd279;--warn-bg:#3a2e10;
   --stage:#0a0f16;--shadow:0 1px 3px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4);color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -27,6 +27,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .topbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);min-height:56px;flex-wrap:nowrap;overflow-x:auto}
 .brand{font-weight:800;color:var(--accent);text-decoration:none;white-space:nowrap}
 .tool-name{font-size:1rem;font-weight:700;white-space:nowrap;padding-left:8px;border-left:1px solid var(--line)}
+/* GoVibeTool brand in the top bar: logo mark, name and a link back to the PDF Tools category. */
+.brand{display:inline-flex;align-items:center;gap:6px}
+.brand-mark{width:24px;height:24px;flex:none;display:block}
+.crumb{color:var(--muted);text-decoration:none;font-size:.875rem;white-space:nowrap;padding:4px 6px;border-radius:8px}
+.crumb:hover{color:var(--accent);background:var(--accent-soft)}
+
 .file-name{color:var(--muted);max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem}
 .spacer{flex:1 1 auto}
 .group{display:flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:2px}
@@ -166,7 +172,10 @@ input[type=range]{width:100%;height:32px}
 @media (max-width:900px){
   .only-mobile{display:inline-flex}
   .tool-name{font-size:.9rem}
-  .file-name,.brand,.tool-name,#zoomFit{display:none}
+  /* keep a way home on phones: the logo mark and the tool name stay; the long name and the category link step aside */
+  .file-name,.brand-text,.crumb,#zoomFit{display:none}
+  .brand{flex:none}
+  .tool-name{max-width:30vw;overflow:hidden;text-overflow:ellipsis}
   .open2{width:100%;margin-bottom:8px}
   #openBtn{display:none}
   .btn .ic+span{display:none}

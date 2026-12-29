@@ -21,11 +21,11 @@ async function installWorker(page) {
   await page.waitForFunction(async () => { const c = await caches.open('govibetool-v8-12'); return (await c.keys()).some(r => r.url.endsWith('/play/2048/app.js')); }, null, { timeout: 60000 });
 }
 
-await check('first visit without a worker is never Ready (Online required)', async () => {
+await check('first visit without a worker is never Ready (Needs internet)', async () => {
   const { ctx, page } = await ctxPage(); await page.goto(origin + '/play/2048/');
-  assert.equal(await settled(page, 15000), 'online'); assert.match(await page.textContent('.gvt-offline'), /Online required/); await ctx.close();
+  assert.equal(await settled(page, 15000), 'online'); assert.match(await page.textContent('.gvt-offline'), /Needs internet/); await ctx.close();
 });
-await check('shows "Checking offline availability" before the first answer', async () => {
+await check('shows "Checking offline use" before the first answer', async () => {
   const { ctx, page } = await ctxPage(); await page.route('**/offline-status.css', r => r.continue());
   await page.goto(origin + '/play/2048/', { waitUntil: 'commit' });
   await page.waitForFunction(() => document.querySelector('.gvt-offline'), null, { timeout: 15000 });
@@ -35,7 +35,7 @@ await check('shows "Checking offline availability" before the first answer', asy
 await check('games: Ready only once assets are really cached; works offline; eviction downgrades it', async () => {
   const { ctx, page, errs } = await ctxPage(); await installWorker(page);
   for (const p of ['/play/2048/', '/play/daily-word/', '/play/word-logic/', '/play/taiwan-mahjong/', '/play/vibe-arcade/']) {
-    await page.goto(origin + p); await waitState(page, 'ready'); assert.match(await page.textContent('.gvt-offline'), /Ready offline/, p);
+    await page.goto(origin + p); await waitState(page, 'ready'); assert.match(await page.textContent('.gvt-offline'), /Works offline/, p);
   }
   await page.goto(origin + '/play/2048/'); await waitState(page, 'ready');
     await page.evaluate(async () => { const c = await caches.open('govibetool-v8-12'); await c.delete('/play/2048/engine.js', { ignoreSearch: true }); for (const r of await c.keys()) if (r.url.endsWith('/play/2048/engine.js')) await c.delete(r); });
@@ -46,7 +46,7 @@ await check('games: Ready only once assets are really cached; works offline; evi
   await ctx.srv.stop(); await page.reload(); await waitState(page, 'ready'); assert.match(await page.textContent('h1'), /2048/); // server really gone
   assert.deepEqual(errs.filter(e => !/Failed to fetch|Load failed|NetworkError/.test(e)), []); await ctx.close();
 });
-await check('PDF Editor and PDF Compare: Download required until the PDF engine files are saved, then Ready; Ready survives offline', async () => {
+await check('PDF Editor and PDF Compare: Save for offline until the PDF engine files are saved, then Ready; Ready survives offline', async () => {
   const { ctx, page } = await ctxPage(); await installWorker(page);
   for (const p of ['/tools/pdf-editor/', '/tools/pdf-compare/']) {
     await page.goto(origin + p); await page.waitForTimeout(500);
@@ -54,11 +54,11 @@ await check('PDF Editor and PDF Compare: Download required until the PDF engine 
     await page.waitForFunction(() => document.querySelector('.gvt-offline').getAttribute('data-state') !== 'checking', null, { timeout: 20000 });
     await page.evaluate(() => window.GVTOffline.refresh());
     assert.equal(await settled(page, 20000), 'download', p + ' must not claim Ready with the PDF engine files uncached');
-    assert.match(await page.textContent('.gvt-offline'), /Download required/);
+    assert.match(await page.textContent('.gvt-offline'), /Save for offline/);
   }
   // Simulate the user's existing "Prepare offline" action: save every vendor/pdf file from the media manifest.
   await page.evaluate(async () => { const base = new URL('/tools/v9-media/', location.origin); const man = await (await fetch(new URL('vendor-assets.json', base))).json(); const c = await caches.open('gvt-v9-media-1'); for (const f of man.filter(f => f.file.startsWith('vendor/pdf/'))) { const u = new URL(f.file, base).href; await c.put(u, await fetch(u)); } });
-  for (const p of ['/tools/pdf-editor/', '/tools/pdf-compare/']) { await page.goto(origin + p); await waitState(page, 'ready', 20000); assert.match(await page.textContent('.gvt-offline'), /Ready offline/); }
+  for (const p of ['/tools/pdf-editor/', '/tools/pdf-compare/']) { await page.goto(origin + p); await waitState(page, 'ready', 20000); assert.match(await page.textContent('.gvt-offline'), /Works offline/); }
   await ctx.srv.stop(); await page.reload(); await waitState(page, 'ready'); assert.match(await page.textContent('h1'), /PDF Compare/);
   await ctx.close();
 });

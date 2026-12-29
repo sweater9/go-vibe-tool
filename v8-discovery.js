@@ -7,14 +7,14 @@
 
 /* ---------- Categories (every listed tool belongs to at least one) ---------- */
 const V8_CATEGORIES=[
- {id:"ai-prompts",label:"Agentic Tools",icon:"sparkle",tone:"h-v",blurb:"Build, improve and compare AI prompts and workflows.",ids:["prompt-improver","ai-prompt-builder","prompt-diff","agentic-workflow-generator","ai-signals","fact-anchor-checker"]},
+ {id:"agentic-tools",label:"Agentic Tools",icon:"sparkle",tone:"h-v",blurb:"Build, improve and compare AI prompts and workflows.",ids:["prompt-improver","ai-prompt-builder","prompt-diff","agentic-workflow-generator","ai-signals","fact-anchor-checker"]},
  {id:"productivity",label:"Productivity",icon:"bolt",tone:"h-a",blurb:"Plan, focus and decide faster.",cats:["Productivity"],exclude:["ai-prompt-builder","agentic-workflow-generator","prompt-diff","prompt-improver"]},
- {id:"files-pdf",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Work with PDFs and spreadsheet-style tables locally.",cats:["PDF & Tables"],ids:["table-formatter"]},
+ {id:"files-pdf",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Merge, edit, compare and sign PDFs locally.",cats:["PDF & Tables"]},
  {id:"images-design",label:"Images & Design",icon:"image",tone:"h-b",blurb:"Resize, compress and style visuals.",cats:["Images & Design"]},
  {id:"privacy-security",label:"Privacy & Security",icon:"shield",tone:"h-g",blurb:"Redact, check and protect sensitive data.",cats:["Privacy & Safety"]},
  {id:"developer",label:"Developer",icon:"code",tone:"h-t",blurb:"Format, decode and sanitise code and data.",cats:["Developer"]},
  {id:"business-finance",label:"Business & Finance",icon:"briefcase",tone:"h-a",blurb:"Invoices, budgets and pricing maths.",cats:["Business","Money & Calculators"]},
- {id:"writing-text",label:"Writing & Text",icon:"pen",tone:"h-b",blurb:"Clean, compare and polish text.",cats:["Writing & Text","Text"],exclude:["ai-signals","fact-anchor-checker","table-formatter"]},
+ {id:"writing-text",label:"Writing & Text",icon:"pen",tone:"h-b",blurb:"Clean, compare and polish text.",cats:["Writing & Text","Text"],ids:["table-converter"],exclude:["ai-signals","fact-anchor-checker"]},
  {id:"links-web",label:"Links & Web",icon:"link",tone:"h-v",blurb:"Clean, build and inspect links.",cats:["Links & Web"]}
 ];
 
@@ -177,8 +177,11 @@ addEventListener("storage",e=>{if(e.key&&/^(it_play_|vibearcade:|vibe-(crown|loo
 /* ---------- Category view (dedicated view at ?category=<id>) ---------- */
 const baseTitle=document.title;
 let lastCategory=null;
+/* Old category addresses keep working: they open the renamed category and the address is updated in place. */
+const CATEGORY_ALIASES={"ai-prompts":"agentic-tools"};
 function routeCategory(){
- const id=new URLSearchParams(location.search).get("category");
+ const params=new URLSearchParams(location.search),raw=params.get("category"),id=CATEGORY_ALIASES[raw]||raw;
+ if(id!==raw){params.set("category",id);try{history.replaceState(history.state,"",location.pathname+"?"+params.toString()+location.hash)}catch(e){}}
  return V8_CATEGORIES.filter(c=>c.id===id)[0]||null;
 }
 function renderCategoryView(cat){
@@ -191,7 +194,7 @@ function renderCategoryView(cat){
     '<div class="cv-title"><h1 id="categoryTitle" tabindex="-1">'+E(cat.label)+'</h1><p>'+E(cat.blurb)+'</p></div>'+
     '<span class="count-badge cv-count"><b>'+list.length+'</b> '+(list.length===1?"tool":"tools")+'</span></div>'+
   '</div></section>'+
-  '<section class="sec cv-list" aria-label="'+E(cat.label)+' tools"><div class="wrap"><div class="list" id="categoryTools">'+
+  '<section class="sec cv-list" aria-label="'+E(cat.label)+(/\btools$/i.test(cat.label)?"":" tools")+'"><div class="wrap"><div class="list" id="categoryTools">'+
    list.map(t=>card(t,fav.indexOf(t[0])>-1)).join("")+'</div></div></section>';
 }
 const inCategory=()=>{const v=$("#categoryView");return !!v&&!v.hidden};
@@ -205,7 +208,7 @@ function applyRoute(opts){
   lastCategory=cat.id;
   renderCategoryView(cat);
   home.hidden=true;view.hidden=false;
-  document.title=cat.label+" tools — GoVibeTool";
+  document.title=cat.label+(/\btools$/i.test(cat.label)?"":" tools")+" — GoVibeTool";
   window.scrollTo({top:0,behavior:"auto"});
   const h=$("#categoryTitle");if(h&&!opts.initial)h.focus({preventScroll:true});
  }else{

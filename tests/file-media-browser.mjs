@@ -94,13 +94,13 @@ const txt = b => new TextDecoder('latin1').decode(b);
 /* =========================================================================================================
    Categories, registration, search
    ========================================================================================================= */
-const NEW = { 'svg-sanitizer': 'developer', 'image-metadata-stripper': 'privacy-security', 'image-batch-compressor': 'images-design', 'table-converter': 'files-pdf' };
+const NEW = { 'svg-sanitizer': 'developer', 'image-metadata-stripper': 'privacy-security', 'image-batch-compressor': 'images-design', 'table-converter': 'writing-text' };
 await check('categories: exactly nine top-level categories; every listed tool (old and new) belongs to at least one', async () => {
   const { ctx, page } = await open();
   await page.goto(base); await page.waitForSelector('.cat-tile');
   const tiles = await page.locator('.cat-tile').evaluateAll(a => a.map(x => x.dataset.cat));
   assert.equal(tiles.length, 9, 'tiles: ' + tiles.join(','));
-  assert.deepEqual([...tiles].sort(), ['ai-prompts', 'business-finance', 'developer', 'files-pdf', 'images-design', 'links-web', 'privacy-security', 'productivity', 'writing-text']);
+  assert.deepEqual([...tiles].sort(), ['agentic-tools', 'business-finance', 'developer', 'files-pdf', 'images-design', 'links-web', 'privacy-security', 'productivity', 'writing-text']);
   const listed = await page.evaluate(() => tools.filter(isListed).map(t => t[0]));
   const seen = new Set();
   for (const c of tiles) {
