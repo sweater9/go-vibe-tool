@@ -23,7 +23,7 @@
     if (!man) return Promise.resolve(list);
     var mu = norm(man);
     if (!have.has(mu)) return Promise.resolve(null); /* manifest itself unavailable offline: cannot confirm */
-    return fetch(mu).then(function (r) { return r.ok ? r.json() : null; }).then(function (files) {
+    return caches.match(mu).then(function (r) { return r && r.ok ? r.json() : null; }) /* read the saved copy directly: no network request, nothing for the worker to intercept */.then(function (files) {
       if (!Array.isArray(files)) return null;
       var prefix = el.getAttribute("data-offline-prefix") || "";
       files.forEach(function (f) { if (f && typeof f.file === "string" && f.file.indexOf(prefix) === 0) list.push(norm(new URL(f.file, mu).href)); });
