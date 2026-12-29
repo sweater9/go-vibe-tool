@@ -14,7 +14,7 @@
     ["svg-sanitizer", "Developer", "SVG Sanitizer & Optimizer", "Remove scripts, event handlers and unsafe references from an SVG, then shrink it with SVGO. Runs locally, with a safe preview."],
     ["image-metadata-stripper", "Privacy & Safety", "Image Metadata & EXIF Stripper", "Strip EXIF location, camera, IPTC and XMP data by re-encoding photos to JPEG or PNG on your device, and see what was found."],
     ["image-batch-compressor", "Images & Design", "WebP / AVIF Batch Image Compressor", "Compress many images to WebP, AVIF or JPEG with quality and resize controls, see the savings per file and export a ZIP."],
-    ["table-converter", "PDF & Tables", "Markdown Table ↔ CSV / Sheets Converter", "Convert Markdown tables, CSV and tab-delimited clipboard data in both directions, ready to paste into Google Sheets or Excel."]
+    ["table-converter", "PDF & Tables", "Markdown Table ↔ CSV / Sheets Converter", "Two-way converter: Markdown tables to CSV or tab-delimited text and back, ready to paste into Google Sheets or Excel."]
   ];
   tools.push.apply(tools, NEW_TOOLS);
   var ids = {};

@@ -57,6 +57,7 @@
     "test:knowledge-unit": "npm run test:ai-v3 && npm run test:v4 && npm run test:search-intelligence && node tests/knowledge-search.mjs && node tests/knowledge-ambiguity-gate.mjs && node tests/knowledge-integration.mjs",
     "test:utilities-unit": "npm run test:v9 && npm run test:developer && npm run test:studios && node tests/file-media-core.mjs",
     "test:pages-unit": "node tests/prompt-improver.mjs && node tests/smoke.mjs",
-    "test:ci-plan": "node tests/ci-plan.mjs"
+    "test:ci-plan": "node tests/ci-plan.mjs",
+    "build:categories": "node scripts/build-categories.mjs"
   }
 }
