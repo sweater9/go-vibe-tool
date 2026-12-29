@@ -33,7 +33,7 @@ try{
    await page.evaluate(()=>openTool('qr-studio'));await page.waitForSelector('#studio-qr:not([hidden])');
    await page.evaluate(()=>openTool('url-cleaner'));await page.waitForSelector('#studio-url:not([hidden])');
    assert.equal(await page.inputValue('#urlInput'),'https://example.org/a?gclid=1&keep=2');assert.equal(await page.locator('#urlResult').innerText(),result);
-   await page.click('#urlAnalyze');assert.match(await page.locator('#urlResult').innerText(),/Clean URL: https:\/\/example\.org\/a\?keep=2/);assert.equal(new URL(page.url()).searchParams.get('category'),'links-web');
+   await page.click('#urlAnalyze');assert.match(await page.locator('#urlResult').innerText(),/Clean URL: https:\/\/example\.org\/a\?keep=2/);assert.match(new URL(page.url()).pathname,/category\/links-web\//);
   });
   await check(`${width} stale URL results invalidate on edits and errors are explicit`,async()=>{
    await page.fill('#urlInput','https://example.com/?a=1');await page.click('#urlAnalyze');await page.fill('#urlInput','https://example.com/?a=2');

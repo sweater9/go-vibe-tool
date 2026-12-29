@@ -247,7 +247,7 @@ function focusSearch(){
 }
 
 function boot(){
- {const raw=new URLSearchParams(location.search).get("category"),cat=raw&&V8_CATEGORIES.filter(c=>c.id===categorySlug(raw))[0];if(cat){location.replace(ROOT+categoryPath(cat.id));return}} /* old ?category= links go to the category's own page */
+ {const q=new URLSearchParams(location.search),raw=q.get("category"),cat=raw&&V8_CATEGORIES.filter(c=>c.id===categorySlug(raw))[0];if(cat){q.delete("category");const rest=q.toString();location.replace(ROOT+categoryPath(cat.id)+(rest?"?"+rest:"")+location.hash);return}} /* old ?category= links go to the category's own page */
  renderTiles();renderCatalog();renderDiscoveryShelf();
  applyRoute({initial:true});
  window.addEventListener("popstate",()=>applyRoute());
