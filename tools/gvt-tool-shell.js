@@ -7,11 +7,11 @@
   function saveRest(reg) {
     var c = navigator.connection;
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
-    var go = function () { var w = reg.active; if (!w) return; w.postMessage({ type: "gvt-precache-rest" }); if (engine) w.postMessage({ type: "gvt-precache-engine", prefix: engine }); };
+    var go = function () { try { var w = reg.active; if (!w) return; w.postMessage({ type: "gvt-precache-rest" }); if (engine) w.postMessage({ type: "gvt-precache-engine", prefix: engine }); } catch (err) { /* page is closing: nothing to save */ } };
     setTimeout(function () { "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 10000 }) : go(); }, 3000);
   }
   navigator.serviceWorker.addEventListener("message", function (e) {
-    if (e.data && e.data.type === "gvt-precache-done" && window.GVTOffline) window.GVTOffline.refresh();
+    try { if (e.data && e.data.type === "gvt-precache-done" && window.GVTOffline) window.GVTOffline.refresh(); } catch (err) { /* page is closing */ }
   });
   addEventListener("load", function () {
     navigator.serviceWorker.register("../../sw.js").then(function () { return navigator.serviceWorker.ready; }).then(saveRest).catch(function () {});
