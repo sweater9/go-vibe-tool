@@ -33,7 +33,7 @@ async function check(label, fn) {
   catch (e) { results.push({ label, ok: false, error: e.message }); console.error('FAIL', label, '::', String(e.message).split('\n')[0].slice(0, 300)); }
 }
 const NEW_TOOLS = { 'curl-snippets': /cURL/i, 'key-hash': /hash|token|uuid/i, 'regex-playground': /regex/i, 'tailwind-css': /tailwind/i, 'shadow-glass': /shadow|glass/i, 'svg-sanitizer': /svg/i, 'image-metadata-stripper': /metadata|exif/i, 'image-batch-compressor': /compress/i, 'table-converter': /table|markdown/i };
-const NINE = ['ai-prompts', 'productivity', 'files-pdf', 'images-design', 'privacy-security', 'developer', 'business-finance', 'writing-text', 'links-web'];
+const NINE = ['agentic-tools', 'productivity', 'pdf-tools', 'images-design', 'privacy-security', 'developer', 'business-finance', 'writing-text', 'links-web'];
 const ready = p => p.waitForFunction(() => typeof openTool === 'function' && typeof tools !== 'undefined' && document.querySelector('.cat-tile'));
 const swReady = p => p.evaluate(async () => { if (!('serviceWorker' in navigator)) return; await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 8000); }); });
 /* Wait for dynamically inserted stylesheets before leaving a page. Firefox may report
@@ -221,7 +221,7 @@ try {
       await page.keyboard.press('Tab');
       assert.match(await page.evaluate(() => document.activeElement.className + ' ' + document.activeElement.textContent), /skip/i);
       const tile = page.locator('.cat-tile[data-cat="developer"]'); await tile.focus(); await page.keyboard.press('Enter');
-      await page.waitForSelector('#categoryTools .toolcard'); assert.match(page.url(), /category=developer/);
+      await page.waitForSelector('#categoryTools .toolcard'); assert.match(page.url(), /category\/developer\//);
       const card = page.locator('#categoryTools .tool-open, #categoryTools .toolcard button, #categoryTools .toolcard a').first(); await card.focus(); await page.keyboard.press('Enter');
       await page.waitForSelector('#workspace h2', { state: 'visible' });
       await page.keyboard.press('Escape');

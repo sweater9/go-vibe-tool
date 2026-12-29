@@ -69,7 +69,7 @@ await check('catalogue counts the new tool', async () => {
   assert.equal(await page.locator('#toolCatalog .toolcard').count(), 0);
   await page.fill('#toolSearch', 'AI Prompt Improver');
   assert.equal(await page.locator('#toolCatalog .toolcard', { hasText: 'AI Prompt Improver' }).count(), 1);
-  await page.goto(base + '/?category=ai-prompts', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/?category=agentic-tools', { waitUntil: 'domcontentloaded' });
   await page.locator('#categoryTools .toolcard', { hasText: 'AI Prompt Improver' }).waitFor();
 });
 

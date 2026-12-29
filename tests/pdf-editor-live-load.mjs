@@ -29,7 +29,7 @@ for (const [label, vp] of [['desktop 1440', { width: 1440, height: 900 }], ['pho
     await page.evaluate(() => navigator.serviceWorker.ready); assert.deepEqual(log, []);
   });
   await check(`${label}: PDF & Tables shows "PDF Editor" beside "Private PDF Tools"; its tile opens the standalone editor`, async () => {
-    await page.click('a.cat-tile[data-cat="files-pdf"]'); await page.waitForSelector('#categoryTools .toolcard');
+    await page.click('a.cat-tile[data-cat="pdf-tools"]'); await page.waitForSelector('#categoryTools .toolcard');
     const ids = await page.$$eval('#categoryTools .toolcard', e => e.map(x => x.dataset.tool));
     assert.ok(ids.includes('pdf-editor') && ids.includes('pdf-studio'), ids.join(',')); assert.equal(ids.indexOf('pdf-editor'), ids.indexOf('pdf-studio') + 1, 'PDF Editor must sit next to Private PDF Tools');
     assert.ok(ids.includes('pdf-signer') && ids.includes('table-converter'), 'existing tiles must remain');
