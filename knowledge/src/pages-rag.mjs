@@ -68,7 +68,7 @@ Some products are purpose-built vector databases; many conventional databases an
 ['Why does it matter?', `Comparing a query against every stored vector is exact but slow at large scale. Vector databases build indexes that make search fast, and they support the practical features a real application needs: filtering by metadata ("only documents this user may see", "only 2024 policies"), updates and deletions, and persistence. They are the retrieval layer of most [[rag]] systems.`],
 ['How does it work?', `**Exact search** compares the query with every vector — simple and perfectly accurate, fine for thousands or even many tens of thousands of items.
 
-**Approximate nearest-neighbour (ANN) search** trades a little accuracy for large speed gains by organising vectors in an index structure. Well-known families include graph-based indexes (such as HNSW), clustering-based indexes (IVF) and quantisation (compressing vectors). Settings let you tune the balance between speed, memory and *recall* (how often the true nearest neighbours are actually returned).
+**Approximate nearest-neighbour (ANN) search** trades a little accuracy for large speed gains by organising vectors in an index structure. Well-known families include graph-based indexes (such as HNSW), clustering-based indexes (IVF) and quantization (compressing vectors). Settings let you tune the balance between speed, memory and *recall* (how often the true nearest neighbours are actually returned).
 
 A typical pipeline:
 
@@ -291,10 +291,10 @@ Local models are usually **open-weights** models — models whose trained parame
 ['How does it work?', `Running a model is mainly a memory and compute problem. The model's parameters must fit in memory (GPU memory, or system RAM at lower speed) while generating each [[tokens|token]].
 
 - **Model size:** more parameters generally means more capability and more memory. Local models are commonly in the "small to mid" range compared with the largest hosted models.
-- **Quantisation:** storing parameters at lower precision (for example 4-bit instead of 16-bit) shrinks memory needs substantially, with some quality loss that depends on the model and method.
+- **Quantization:** storing parameters at lower precision (for example 4-bit instead of 16-bit) shrinks memory needs substantially, with some quality loss that depends on the model and method.
 - **Hardware:** a recent GPU with enough memory, or Apple-silicon-style unified memory, makes interactive speeds practical; CPU-only is possible but slower.
 - **Runtime:** software such as llama.cpp-based tools or Ollama loads the model and serves it through a local interface, often an API on \`localhost\` that your own apps can call.
-- **Context and speed** depend on the model, quantisation and hardware; check the model card and test on your machine instead of trusting generic numbers.`],
+- **Context and speed** depend on the model, quantization and hardware; check the model card and test on your machine instead of trusting generic numbers.`],
 ['Example', `A developer wants to summarise confidential meeting notes. They install a local runtime, download a small instruction-tuned open-weights model, and run:
 
 \`\`\`

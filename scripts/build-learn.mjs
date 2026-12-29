@@ -4,7 +4,7 @@
 //   node scripts/build-learn.mjs --check  exit 1 if learn/index.html is out of date
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PATHS, LEVELS, LEVEL_DETAILS, TOPIC_GOALS } from '../knowledge/learning-paths.mjs';
+import { PATHS, LEVELS, LEVEL_DETAILS, TOPIC_GOALS, levelDetail } from '../knowledge/learning-paths.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root), 'utf8');
@@ -26,7 +26,7 @@ export function levelPaths() {
         const href = `../${p.url}?${new URLSearchParams({ learn: topic, level })}`;
         return `<li data-id="${esc(id)}"><span class="lh-step-n" aria-hidden="true">${n + 1}</span><a href="${esc(href)}"><strong>${esc(p.title)}</strong><small>${esc(p.question)}</small></a></li>`;
       }).join('');
-      return `<details class="lh-level" data-topic="${esc(topic)}" data-level="${level}"${i === 0 ? ' open' : ''}><summary><span class="lh-lv">${cap(level)}</span><span class="lh-count">${PATHS[topic][level].length} guides</span><span class="lh-prog" data-progress></span></summary><p class="lh-lvnote">${esc(LEVEL_DETAILS[level])}</p><ol class="lh-steps">${steps}</ol></details>`;
+      return `<details class="lh-level" data-topic="${esc(topic)}" data-level="${level}"${i === 0 ? ' open' : ''}><summary><span class="lh-lv">${cap(level)}</span><span class="lh-count">${PATHS[topic][level].length} guides</span><span class="lh-prog" data-progress></span></summary><p class="lh-lvnote">${esc(levelDetail(topic, level))}</p><ol class="lh-steps">${steps}</ol></details>`;
     }).join('');
     const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     return `<article class="lh-path" id="path-${slug}" data-topic="${esc(topic)}"><h3>${esc(topic)}</h3><p class="lh-goal">${esc(TOPIC_GOALS[topic])}</p>${levels}</article>`;
@@ -40,7 +40,7 @@ export function topicPaths() {
       return `<li><span class="lh-step-n" aria-hidden="true">${n + 1}</span><a href="../${esc(p.url)}">${esc(p.title)}</a></li>`;
     }).join('');
     const first = page(path.steps[0]);
-    return `<details class="lh-topic"><summary><strong>${esc(path.title)}</strong><span>${esc(path.blurb)}</span><em>${path.steps.length} guides · start with ${esc(first.title)}</em></summary><ol class="lh-steps lh-steps-plain">${steps}</ol></details>`;
+    return `<details class="lh-topic"><summary><strong>${esc(path.title)}</strong> <span>${esc(path.blurb)}</span><em>${path.steps.length} guides · start with ${esc(first.title)}</em></summary><ol class="lh-steps lh-steps-plain">${steps}</ol></details>`;
   }).join('\n');
 }
 

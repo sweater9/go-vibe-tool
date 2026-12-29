@@ -3606,7 +3606,7 @@
     "localhost",
     "open weights",
     "GPU",
-    "quantisation"
+    "quantization"
    ],
    "related": [
     "local-ai",
@@ -8809,9 +8809,9 @@
    "type": "concept",
    "group": "LLM Techniques",
    "question": "What is model quantization?",
-   "summary": "Quantisation stores and computes a model's numbers at lower precision — for example 8-bit or 4-bit — to cut memory and often speed up inference, at some quality cost.",
+   "summary": "Quantization stores and computes a model's numbers at lower precision — for example 8-bit or 4-bit — to cut memory and often speed up inference, at some quality cost.",
    "aliases": [
-    "quantisation",
+    "quantization",
     "4-bit quantization",
     "8-bit",
     "GPTQ",
@@ -10199,7 +10199,7 @@
    "type": "concept",
    "group": "Agent Protocols, Frameworks & Runtimes",
    "question": "What is llama.cpp?",
-   "summary": "llama.cpp is a C/C++ inference engine for running LLMs efficiently on CPUs and consumer GPUs, using the GGUF format and aggressive quantisation.",
+   "summary": "llama.cpp is a C/C++ inference engine for running LLMs efficiently on CPUs and consumer GPUs, using the GGUF format and aggressive quantization.",
    "aliases": [
     "llama cpp",
     "llamacpp",
@@ -15725,13 +15725,13 @@
    "url": "knowledge/glossary.html#prompt-injection"
   },
   {
-   "term": "Quantisation",
+   "term": "Quantization",
    "aka": "",
    "definition": "Storing a model's parameters at lower numeric precision to cut memory use, usually at some cost in quality.",
    "pages": [
     "local-ai"
    ],
-   "url": "knowledge/glossary.html#quantisation"
+   "url": "knowledge/glossary.html#quantization"
   },
   {
    "term": "RAG (Retrieval-Augmented Generation)",
@@ -16256,7 +16256,7 @@
   {
    "term": "GGUF",
    "aka": "",
-   "definition": "A model file format used by llama.cpp, supporting many quantisation levels and bundling metadata for local inference.",
+   "definition": "A model file format used by llama.cpp, supporting many quantization levels and bundling metadata for local inference.",
    "pages": [
     "llama-cpp",
     "quantization"
@@ -16617,7 +16617,7 @@
   {
    "term": "llama.cpp",
    "aka": "",
-   "definition": "A C/C++ inference engine for running quantised models on CPUs and consumer GPUs using the GGUF format.",
+   "definition": "A C/C++ inference engine for running quantized models on CPUs and consumer GPUs using the GGUF format.",
    "pages": [
     "llama-cpp",
     "gbnf-grammars"
@@ -16760,7 +16760,7 @@
   },
   {
    "title": "Running and serving models",
-   "blurb": "Quantisation, runtimes, serving and the hardware beneath them.",
+   "blurb": "Quantization, runtimes, serving and the hardware beneath them.",
    "steps": [
     "quantization",
     "local-ai",
