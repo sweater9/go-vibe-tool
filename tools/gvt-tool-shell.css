@@ -16,12 +16,24 @@
 .topbar .gvt-offline{color:#cfc9ff}
 .btn.primary,.topbar .btn.primary{background:linear-gradient(110deg,var(--gvt-brand),var(--gvt-brand-2));border-color:transparent;color:#fff}
 .btn.primary:hover:not(:disabled),.topbar .btn.primary:hover:not(:disabled){background:linear-gradient(110deg,var(--gvt-brand),var(--gvt-brand-2));filter:brightness(1.12)}
-/* Phones and tablets: the logo and tool name always stay; the breadcrumb takes a thin row of its own; the bar wraps instead of scrolling. */
+/* Phones and tablets: the logo and tool name always stay. The editor's own header rules keep the bar one row tall (its panels are sized from it);
+   the breadcrumb is a compact item in that row and the wordmark gives way first. */
 @media (max-width:900px){
-  .topbar{flex-wrap:wrap;overflow:visible;row-gap:2px}
   .topbar .brand,.topbar .tool-name{display:inline-flex!important}
   .topbar .brand .wordmark{display:none}
-  .topbar .tool-name{font-size:.95rem;flex:1 1 auto;white-space:nowrap}
-  .topbar .crumb{order:-1;flex:1 1 100%;min-height:28px;padding:0 2px}
+  .topbar .tool-name{font-size:.95rem;flex:0 1 auto;white-space:nowrap}
+  .topbar .crumb{min-height:44px;padding:0 4px;font-size:.78rem}
 }
 @media (min-width:901px){.topbar .brand .wordmark{display:inline}}
+/* Phones: the crumb shrinks to its arrow (name kept for screen readers) so the editor's one-row header does not overflow. */
+@media (max-width:900px){.topbar .crumb{min-width:36px;justify-content:center;padding:0}.topbar .crumb .crumb-text{display:none}}
+@media (max-width:900px){.topbar{max-width:100vw;min-width:0;overflow-x:auto;flex-wrap:nowrap}.topbar>*{flex-shrink:0}.topbar .tool-name{flex-shrink:1}}
+@media (max-width:900px){body{grid-template-columns:minmax(0,1fr)}}
+.topbar{position:relative}
+/* Phones: logo, back arrow, tool name, then the Pages and Find buttons come first, so they stay on screen; the rest of the bar scrolls sideways. */
+@media (max-width:900px){
+  .topbar>*{order:10}
+  .topbar .brand{order:0}.topbar .crumb{order:1}.topbar .tool-name{order:2;flex-shrink:0}
+  .topbar #pagesToggle{order:3}.topbar #pdfFindButton{order:4}
+}
+@media (max-width:900px){.topbar{scrollbar-width:none}.topbar::-webkit-scrollbar{display:none}}
