@@ -370,6 +370,31 @@ const ASSETS=[
   "./play/daily-word/engine.js",
   "./play/daily-word/words.js",
   "./play/daily-word/app.js",
+  "./tools/v9-media/vendor-assets.json",
+  "./tools/pdf-compare/compare.css",
+  "./tools/pdf-compare/compare.js",
+  "./tools/pdf-compare/diff.mjs",
+  "./tools/pdf-compare/extract.mjs",
+  "./tools/pdf-compare/index.html",
+  "./tools/pdf-editor/bake.mjs",
+  "./tools/pdf-editor/editor.css",
+  "./tools/pdf-editor/editor.js",
+  "./tools/pdf-editor/engine/content.mjs",
+  "./tools/pdf-editor/engine/dest.mjs",
+  "./tools/pdf-editor/engine/edit.mjs",
+  "./tools/pdf-editor/engine/fonts.mjs",
+  "./tools/pdf-editor/engine/links.mjs",
+  "./tools/pdf-editor/engine/outline.mjs",
+  "./tools/pdf-editor/engine/reflow.mjs",
+  "./tools/pdf-editor/engine/textmodel.mjs",
+  "./tools/pdf-editor/find-core.mjs",
+  "./tools/pdf-editor/find-ui.mjs",
+  "./tools/pdf-editor/index.html",
+  "./tools/pdf-editor/model.mjs",
+  "./tools/pdf-editor/textedit.mjs",
+  "./tools/pdf-editor/v2ui.js",
+  "./tools/gvt-tool-shell.css",
+  "./tools/gvt-tool-shell.js",
   "./tools/file-media/file-media-tools.js",
   "./tools/file-media/file-media.css",
   "./tools/file-media/fm-svg.js",
@@ -403,7 +428,7 @@ const PRECACHE_CONCURRENCY=6;
    (search data, image encoder, tool and game pages) are saved after the page is idle, when it sends "gvt-precache-rest". Files the
    home page references stay in the install step even when they sit in these folders. */
 const DEFER_FOLDERS=["knowledge/","vendor/","play/","labs/","learn/","tools/"]; // without ./ so the build check does not read them as files
-const KEEP_IN_INSTALL=new Set(["./tools/pdf-tools/pdf-core.js","./tools/file-media/file-media-tools.js","./tools/v9-media/register.js","./tools/pdf-editor/register.js","./tools/pdf-compare/register.js","./play/continue.js"]);
+const KEEP_IN_INSTALL=new Set(["./tools/pdf-tools/pdf-core.js","./tools/file-media/file-media-tools.js","./tools/v9-media/register.js","./tools/v9-media/vendor-assets.json","./tools/pdf-editor/register.js","./tools/pdf-compare/register.js","./play/continue.js"]);
 const isDeferred=asset=>!KEEP_IN_INSTALL.has(asset)&&DEFER_FOLDERS.some(folder=>asset.slice(2).startsWith(folder));
 const INSTALL_ASSETS=ASSETS.filter(asset=>!isDeferred(asset)),DEFERRED_ASSETS=ASSETS.filter(isDeferred);
 async function saveAssets(list,concurrency,strict){
@@ -417,8 +442,18 @@ async function saveAssets(list,concurrency,strict){
 const precache=()=>saveAssets(INSTALL_ASSETS,PRECACHE_CONCURRENCY,true);
 let savingRest=null;
 const precacheRest=()=>savingRest||(savingRest=saveAssets(DEFERRED_ASSETS,2,false).then(()=>self.clients.matchAll()).then(clients=>clients.forEach(client=>client.postMessage({type:"gvt-precache-done"}))).finally(()=>{savingRest=null}));
+/* The PDF engine (about 2 MB compressed) is saved only when a PDF tool page asks, so visitors who never open one do not download it. */
+const ENGINE_MANIFEST="./tools/v9-media/vendor-assets.json",ENGINE_PREFIXES=["vendor/pdf/"];
+let savingEngine=null;
+const precacheEngine=prefix=>savingEngine||(savingEngine=(async()=>{
+ if(!ENGINE_PREFIXES.includes(prefix))return;
+ const response=await fetch(ENGINE_MANIFEST);if(!response.ok)return;
+ const files=await response.json(),base=new URL(ENGINE_MANIFEST,self.location.href);
+ await saveAssets(files.map(f=>f&&f.file).filter(f=>typeof f==="string"&&f.startsWith(prefix)).map(f=>new URL(f,base).href),2,false);
+ (await self.clients.matchAll()).forEach(client=>client.postMessage({type:"gvt-precache-done"}));
+})().catch(()=>{}).finally(()=>{savingEngine=null}));
 self.addEventListener("install",event=>event.waitUntil(precache().then(()=>self.skipWaiting())));
-self.addEventListener("message",event=>{if(event.data&&event.data.type==="gvt-precache-rest")event.waitUntil(precacheRest())});
+self.addEventListener("message",event=>{if(event.data&&event.data.type==="gvt-precache-rest")event.waitUntil(precacheRest());if(event.data&&event.data.type==="gvt-precache-engine")event.waitUntil(precacheEngine(event.data.prefix))});
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&!key.startsWith(MEDIA_CACHE_PREFIX)).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 /* Navigations with new query strings must reuse their own cached document, not the home fallback. */
 const lookupCached=async request=>{

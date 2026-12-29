@@ -1,12 +1,12 @@
 /* Offline readiness indicator. Dependency-free; read-only: it never fetches, caches or registers anything for the feature.
    A placeholder <span class="gvt-offline" data-offline-assets="a, b"> is filled with one of four statuses:
-   Ready offline / Download required / Online required / Checking offline availability.
+   Ready offline / Offline needs a download / Online required / Checking offline availability.
    "Ready" needs an active service worker AND every listed asset present in Cache Storage (checked by key, not by navigator.onLine).
    Optional data-offline-manifest="path.json" data-offline-prefix="vendor/pdf/" adds every manifest file under the prefix (paths relative to the manifest).
    data-offline-download="hint" marks features whose missing assets the user can download; without it a gap is "Online required". */
 (function () {
   "use strict";
-  var LABEL = { checking: "Checking offline availability", ready: "Ready offline", download: "Download required", online: "Online required" };
+  var LABEL = { checking: "Checking offline availability", ready: "Ready offline", download: "Offline needs a download", online: "Online required" };
   var base = (document.currentScript && document.currentScript.src) || location.href;
   try { var css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("offline-status.css", base).href; document.head.appendChild(css); } catch (e) {}
   var running = false, again = false, retries = 0, retryTimer = 0, result = new Map();
@@ -35,7 +35,7 @@
     if (!active) return Promise.resolve({ s: "online", d: "No offline worker is active yet. Visit the home page once while online." });
     return expand(el, have).then(function (list) {
       var dl = el.hasAttribute("data-offline-download");
-      if (!list) return { s: dl ? "download" : "online", d: "The offline file list could not be confirmed." };
+      if (!list) return { s: dl ? "download" : "online", d: "The list of offline files is not saved yet. Reload this page once while online, then check again." + (dl ? " " + el.getAttribute("data-offline-download") : "") };
       var p = location.pathname, own = [docKey()]; if (p.endsWith("/")) own.push(location.origin + p + "index.html"); else own.push(location.origin + p + ".html", location.origin + p + "/index.html");
       var docOk = own.some(function (k) { return have.has(k); });
       var missing = list.filter(function (k) { return !have.has(k); }).length + (docOk ? 0 : 1);

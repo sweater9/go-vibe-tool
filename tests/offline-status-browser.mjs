@@ -46,7 +46,7 @@ await check('games: Ready only once assets are really cached; works offline; evi
   await ctx.srv.stop(); await page.reload(); await waitState(page, 'ready'); assert.match(await page.textContent('h1'), /2048/); // server really gone
   assert.deepEqual(errs.filter(e => !/Failed to fetch|Load failed|NetworkError/.test(e)), []); await ctx.close();
 });
-await check('PDF Editor and PDF Compare: Download required until the PDF engine files are saved, then Ready; Ready survives offline', async () => {
+await check('PDF Editor and PDF Compare: Offline needs a download until the PDF engine files are saved, then Ready; Ready survives offline', async () => {
   const { ctx, page } = await ctxPage(); await installWorker(page);
   for (const p of ['/tools/pdf-editor/', '/tools/pdf-compare/']) {
     await page.goto(origin + p); await page.waitForTimeout(500);
@@ -54,7 +54,7 @@ await check('PDF Editor and PDF Compare: Download required until the PDF engine 
     await page.waitForFunction(() => document.querySelector('.gvt-offline').getAttribute('data-state') !== 'checking', null, { timeout: 20000 });
     await page.evaluate(() => window.GVTOffline.refresh());
     assert.equal(await settled(page, 20000), 'download', p + ' must not claim Ready with the PDF engine files uncached');
-    assert.match(await page.textContent('.gvt-offline'), /Download required/);
+    assert.match(await page.textContent('.gvt-offline'), /Offline needs a download/);
   }
   // Simulate the user's existing "Prepare offline" action: save every vendor/pdf file from the media manifest.
   await page.evaluate(async () => { const base = new URL('/tools/v9-media/', location.origin); const man = await (await fetch(new URL('vendor-assets.json', base))).json(); const c = await caches.open('gvt-v9-media-1'); for (const f of man.filter(f => f.file.startsWith('vendor/pdf/'))) { const u = new URL(f.file, base).href; await c.put(u, await fetch(u)); } });
