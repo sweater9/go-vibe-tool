@@ -42,8 +42,8 @@ const browser = await pw[engine].launch({ headless: true, ...(process.env.BROWSE
 const privacy = {
  eyebrow: 'PRIVATE BY DESIGN · GOVIBETOOL',
  headline: 'Your Data.Your Browser.Your Control.',
- body: 'GoVibeTool is designed with your privacy in mind. Our browser-based tools process your files and information directly on your device, giving you greater control over your data. Our tools also work without an internet connection, and no account is required.',
- indicators: ['✓ On-device processing', '✓ Works offline', '✓ No account required']
+ body: 'GoVibeTool is designed with your privacy in mind. Most tools run entirely in your browser, and your files are never uploaded. Tools that need the internet say so. Once the site has loaded, most tools also work without a connection, and no account is required.',
+ indicators: ['✓ Runs in your browser', '✓ Works offline', '✓ No account required']
 };
 async function check(name, fn) { try { await fn(); results.push(name); console.log("PASS " + name); } catch (e) { issues.push(`${name}: ${e.message}`); console.error("FAIL " + name + ": " + e.message); } }
 async function maintenance(name, fn) { if (!production) return fn(); try { await fn(); } catch(e) { defects.push(`${name}: ${e.message}`); } }

@@ -52,20 +52,20 @@ async function run(label, w, h) {
   await check('no horizontal overflow', async () => ok((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, 'overflow'));
   await page.screenshot({ path: `${out}/${engine}-${label}-home.png` });
   await page.screenshot({ path: `${out}/${engine}-${label}-home-full.png`, fullPage: true });
-  await check('PDF Tools label (no "Files & PDF")', async () => { ok(/PDF Tools/.test(await page.locator('.cat-tile[data-cat="files-pdf"]').innerText()), 'label'); ok(!/Files & PDF/.test(body), 'old label present'); });
-  await check('PDF Tools opens the correct tools at ?category=files-pdf', async () => {
-    await page.locator('.cat-tile[data-cat="files-pdf"]').click(); await page.waitForSelector('#categoryTools .toolcard');
+  await check('PDF Tools label (no "Files & PDF")', async () => { ok(/PDF Tools/.test(await page.locator('.cat-tile[data-cat="pdf-tools"]').innerText()), 'label'); ok(!/Files & PDF/.test(body), 'old label present'); });
+  await check('PDF Tools opens the correct tools at ?category=pdf-tools', async () => {
+    await page.locator('.cat-tile[data-cat="pdf-tools"]').click(); await page.waitForSelector('#categoryTools .toolcard');
     const ids = await page.locator('#categoryTools .toolcard').evaluateAll(e => e.map(x => x.dataset.tool)).then(a => a.sort());
-    eq(ids.join(','), 'pdf-studio,table-converter,table-formatter', 'tools'); ok(/\?category=files-pdf$/.test(page.url()), page.url());
+    eq(ids.join(','), 'pdf-studio,table-converter,table-formatter', 'tools'); ok(/\?category=pdf-tools$/.test(page.url()), page.url());
     await page.screenshot({ path: `${out}/${engine}-${label}-pdf-tables.png` }); });
   await check('Back returns to homepage; Forward returns to category', async () => {
     await page.goBack(); await page.waitForSelector('.cat-tile'); ok(!/category=/.test(page.url()), 'url ' + page.url()); eq(await page.locator('.cat-tile').count(), 9, 'tiles after back');
-    await page.goForward(); await page.waitForSelector('#categoryTools .toolcard'); ok(/category=files-pdf/.test(page.url()), 'url ' + page.url()); });
+    await page.goForward(); await page.waitForSelector('#categoryTools .toolcard'); ok(/category=pdf-tools/.test(page.url()), 'url ' + page.url()); });
   await check('tool opens from category view', async () => {
     await page.locator('#categoryTools .toolcard .tool-open, #categoryTools .toolcard .btn').first().click(); await page.waitForSelector('#workspace.active');
     await page.screenshot({ path: `${out}/${engine}-${label}-tool-open.png` }); });
   await check('direct category URL works', async () => isolated(async p => {
-    await p.goto(url + '?category=files-pdf', { waitUntil: 'networkidle' }); eq(await p.locator('#categoryTools .toolcard').count(), 2, 'direct cards'); }));
+    await p.goto(url + '?category=pdf-tools', { waitUntil: 'networkidle' }); eq(await p.locator('#categoryTools .toolcard').count(), 2, 'direct cards'); }));
   await check('unknown category falls back to homepage', async () => isolated(async p => {
     await p.goto(url + '?category=does-not-exist', { waitUntil: 'networkidle' }); await p.waitForSelector('.cat-tile'); eq(await p.locator('#categoryTools .toolcard').count(), 0, 'no category cards'); }));
   const catIds = await page.evaluate(() => [...document.querySelectorAll('.cat-tile')].map(x => x.dataset.cat)).catch(() => []);

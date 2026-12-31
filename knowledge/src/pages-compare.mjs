@@ -220,7 +220,7 @@ Exact capability gaps and prices change quickly; evaluate current options on you
 
 **Speed and reliability.** Local latency depends on your hardware; cloud latency depends on network and load. Local works with no connection and is immune to provider outages or deprecations.
 
-**Effort.** Cloud is the fastest way to start. Local requires learning about model sizes, quantisation and memory limits.`],
+**Effort.** Cloud is the fastest way to start. Local requires learning about model sizes, quantization and memory limits.`],
 ['When to choose which', `Choose **local** for: confidential or regulated material, offline environments, steady high-volume simple tasks, experimentation, and when you want to control the model version.
 
 Choose **cloud** for: hardest tasks, large contexts, rapid prototyping, bursts of load, low maintenance.

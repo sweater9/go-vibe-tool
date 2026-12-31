@@ -23,7 +23,7 @@ export const paths = [
     steps: ['ai-evaluation', 'benchmarks-and-leaderboards', 'benchmark-contamination', 'llm-benchmarks-vs-task-evals', 'llm-as-a-judge', 'rag-evaluation', 'agent-evaluation'] },
   { title: 'Structured output and constrained decoding', blurb: 'Getting dependable machine-readable output from models.',
     steps: ['sampling-and-decoding', 'structured-outputs', 'json-schema', 'constrained-decoding', 'grammar-guided-generation', 'structured-output-methods-compared'] },
-  { title: 'Running and serving models', blurb: 'Quantisation, runtimes, serving and the hardware beneath them.',
+  { title: 'Running and serving models', blurb: 'Quantization, runtimes, serving and the hardware beneath them.',
     steps: ['quantization', 'local-ai', 'llama-cpp', 'vllm', 'kv-cache', 'model-serving-and-inference', 'gpus-and-ai-accelerators', 'llm-cost-optimization'] },
   { title: 'Machine learning foundations', blurb: 'Learning paradigms, networks and architectures behind modern AI.',
     steps: ['supervised-learning', 'neural-networks', 'backpropagation-and-gradient-descent', 'overfitting-and-regularization', 'transfer-learning', 'convolutional-neural-networks', 'vision-transformers', 'diffusion-models', 'state-space-models'] },

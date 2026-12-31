@@ -23,12 +23,12 @@ export function verifyDist(dist, { root } = {}) {
   const missing = new Set();
   for (const f of files) {
     const text = /\.(html|js|mjs|css|webmanifest)$/.test(f) ? fs.readFileSync(path.join(dist, f), 'utf8') : '';
-    const refs = [];
+    const refs = [], rooted = f.endsWith('.html') && /<base href="\/">/.test(text); /* a <base href="/"> page resolves relative links from the site root */
     if (f.endsWith('.html')) { for (const m of text.matchAll(/\s(?:src|href)=["']([^"']+)["']/g)) refs.push(m[1]); }
     if (/\.(js|mjs)$/.test(f)) { for (const m of text.matchAll(/(?:import\s+(?:[^'"()]*?\s+from\s+)?|import\(\s*|export\s+[^'"]*?from\s+)['"](\.{1,2}\/[^'"]+)['"]/g)) refs.push(m[1]); for (const m of text.matchAll(/new URL\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*,\s*import\.meta\.url/g)) refs.push(m[1]); }
     if (f.endsWith('.css')) { for (const m of text.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) refs.push(m[1]); }
     if (f === 'manifest.webmanifest') { for (const m of text.matchAll(/"src"\s*:\s*"([^"]+)"/g)) refs.push(m[1]); }
-    for (const r of refs) { if (!isLocal(r)) continue; const p = resolve(f, r); if (p !== null && !hasPath(p)) missing.add(`${f} -> ${r}`); }
+    for (const r of refs) { if (!isLocal(r)) continue; const p = resolve(rooted ? 'index.html' : f, r); if (p !== null && !hasPath(p)) missing.add(`${f} -> ${r}`); }
   }
   for (const m of missing) errors.push(`unresolved reference: ${m}`);
 

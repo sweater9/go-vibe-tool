@@ -287,7 +287,7 @@
     {"q":"neural netwrok","c":"typo","s":"Typo","conf":"confident","a":["neural-networks"],"rw":"typo"},
     {"q":"reinforcment learning","c":"typo","s":"Typo","conf":"confident","a":["reinforcement-learning"],"rw":"typo"},
     {"q":"transfomer attention","c":"typo","s":"Typo","conf":"confident","a":["transformers"],"rw":"typo"},
-    {"q":"quantisation","c":"synonym","s":"Typo","conf":"confident","a":["quantization"]},
+    {"q":"quantization","c":"synonym","s":"Typo","conf":"confident","a":["quantization"]},
     {"q":"pyhton for ai","c":"typo","s":"Typo","conf":"confident","a":["python-for-ai","python"],"rw":"typo"},
     {"q":"javscript","c":"typo","s":"Typo","conf":"confident","a":["javascript"],"rw":"typo"},
     {"q":"dockr containers","c":"typo","s":"Typo","conf":"confident","a":["docker","containers"],"rw":"typo"},

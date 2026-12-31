@@ -1,4 +1,4 @@
-import { PATHS, LEVELS, LEVEL_DETAILS, TOPIC_GOALS, recommendPath } from './learning-paths.mjs';
+import { PATHS, LEVELS, LEVEL_DETAILS, TOPIC_GOALS, levelDetail, recommendPath } from './learning-paths.mjs';
 import { createProgressStore, pathProgress, validChoice, STORAGE_KEY } from './learning-progress.mjs';
 const form = document.querySelector('#kn-search-form');
 const params = new URLSearchParams(location.search);
@@ -66,7 +66,7 @@ async function init() {
     const progress = pathProgress(store.state, subject, difficulty);
     status.textContent = `${progress.completed.length} of ${progress.total} guides completed${progress.resume ? '' : ' · Path complete!'}`;
     const meter = node('progress'); meter.max = progress.total; meter.value = progress.completed.length; meter.setAttribute('aria-label', 'Learning path completion');
-    content.append(node('p', TOPIC_GOALS[subject], 'kn-learning-goal'), node('p', LEVEL_DETAILS[difficulty]), meter);
+    content.append(node('p', TOPIC_GOALS[subject], 'kn-learning-goal'), node('p', levelDetail(subject, difficulty)), meter);
     const actions = node('div', null, 'kn-learning-actions');
     if (form) {
       if (progress.resume) actions.append(link(progress.last || progress.completed.length ? 'Resume learning' : 'Start learning', guideHref(progress.resume, subject, difficulty), 'btn'));

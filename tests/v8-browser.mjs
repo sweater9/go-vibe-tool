@@ -37,7 +37,7 @@ try{
   await check(`${width} category tile opens dedicated view with URL, Back works`,async()=>{
    await cp.locator('.cat-tile[data-cat="developer"]').click();
    await cp.waitForSelector('#categoryTools .toolcard');
-   assert.match(cp.url(),/\?category=developer/);
+   assert.match(cp.url(),/category\/developer\//);
    const n=await cp.locator('#categoryTools .toolcard').count();assert.ok(n>=5,'dev tools '+n);
    assert.equal(await cp.locator('#categoryView h1').innerText(),'Developer');
    assert.equal(await cp.locator('#homeView').isVisible(),false);
@@ -54,7 +54,7 @@ try{
    await home();const seen=new Map();let total=0;
    const tiles=await cp.locator('.cat-tile').evaluateAll(e=>e.map(x=>({id:x.dataset.cat,href:x.getAttribute('href'),n:parseInt(x.querySelector('small').textContent)})));
    assert.equal(tiles.length,9);
-   for(const t of tiles){assert.equal(t.href,'?category='+t.id,'tile link '+t.id);
+   for(const t of tiles){assert.equal(t.href,'category/'+t.id+'/','tile link '+t.id);
     const r=await cctx.request.get(base+t.href);assert.ok(r.ok(),'category URL status '+t.id+' '+r.status());
     await cp.locator(`.cat-tile[data-cat="${t.id}"]`).click();
     // Firefox can drop a click that lands while the home view is still settling; click again once.
@@ -71,19 +71,19 @@ try{
    assert.equal(total,REAL,'category counts sum to catalogue total');
    assert.equal(tiles.reduce((a,t)=>a+t.n,0),REAL,'tile counts sum to catalogue total')});
   await check(`${width} PDF Tools category label, description and stable URL`,async()=>{await home();
-   assert.equal(await cp.locator('.cat-tile[data-cat="files-pdf"] strong').innerText(),'PDF Tools');
-   assert.equal(await cp.locator('.cat-tile[data-cat="files-pdf"]').getAttribute('href'),'?category=files-pdf');
-   await cp.locator('.cat-tile[data-cat="files-pdf"]').click();await cp.waitForSelector('#categoryTools .toolcard');
+   assert.equal(await cp.locator('.cat-tile[data-cat="pdf-tools"] strong').innerText(),'PDF Tools');
+   assert.equal(await cp.locator('.cat-tile[data-cat="pdf-tools"]').getAttribute('href'),'category/pdf-tools/');
+   await cp.locator('.cat-tile[data-cat="pdf-tools"]').click();await cp.waitForSelector('#categoryTools .toolcard');
    assert.equal(await cp.locator('#categoryView h1').innerText(),'PDF Tools');
-   assert.match(await cp.locator('#categoryView .cv-title p').innerText(),/Work with PDFs and spreadsheet-style tables locally\./);
-   assert.deepEqual((await cp.locator('#categoryTools .toolcard').evaluateAll(e=>e.map(x=>x.dataset.tool))).sort(),['pdf-compare','pdf-editor','pdf-signer','pdf-studio','table-converter','table-formatter']);
+   assert.match(await cp.locator('#categoryView .cv-title p').innerText(),/Edit, compare, merge and fill PDFs locally in your browser\./);
+   assert.deepEqual((await cp.locator('#categoryTools .toolcard').evaluateAll(e=>e.map(x=>x.dataset.tool))).sort(),['pdf-compare','pdf-editor','pdf-signer','pdf-studio']);
    assert.ok(!/Files & PDF/.test(await cp.locator('body').innerText()));
    assert.equal(await cp.locator('#categoryTools .toolcard').filter({hasText:'Private PDF Tools'}).count(),1);
-   assert.equal(await cp.locator('#categoryTools .toolcard').filter({hasText:'Markdown Table ↔ Spreadsheet Formatter'}).count(),1);
+   assert.equal(await cp.locator('#categoryTools .toolcard').filter({hasText:'Markdown Table ↔ Spreadsheet Formatter'}).count(),0);
    await home()});
   await check(`${width} Prompt Improver only under AI & Prompts`,async()=>{await home();
    await cp.locator('.cat-tile[data-cat="productivity"]').click();await cp.waitForSelector('#categoryTools .toolcard');assert.equal(await cp.locator('#categoryTools .toolcard[data-tool="prompt-improver"]').count(),0);await cp.locator('[data-back]').first().click();await cp.waitForSelector('.cat-tile');
-   await cp.locator('.cat-tile[data-cat="ai-prompts"]').click();await cp.waitForSelector('#categoryTools .toolcard');assert.equal(await cp.locator('#categoryTools .toolcard[data-tool="prompt-improver"]').count(),1);await home()});
+   await cp.locator('.cat-tile[data-cat="agentic-tools"]').click();await cp.waitForSelector('#categoryTools .toolcard');assert.equal(await cp.locator('#categoryTools .toolcard[data-tool="prompt-improver"]').count(),1);await home()});
   await check(`${width} category Open launches tool and close returns`,async()=>{await home();await cp.locator('.cat-tile[data-cat="developer"]').click();await cp.waitForSelector('#categoryTools .tool-open');await cp.locator('#categoryTools .tool-open').first().click();await cp.waitForSelector('#workspace.active');await cp.evaluate(()=>closeTool());assert.ok(!(await cp.locator('#workspace.active').count()));await home()});
   await check(`${width} favourites and recent persist`,async()=>{await page.fill('#toolSearch','json');await page.locator('#toolCatalog .favorite-btn').first().click();await page.fill('#toolSearch','');assert.ok(await page.locator('#discoveryShelf .shelf-label',{hasText:'Favourites'}).count());await page.reload();assert.ok(await page.locator('#discoveryShelf .shelf-label',{hasText:'Favourites'}).count());
    assert.ok(JSON.parse(await page.evaluate(()=>localStorage.getItem('it.discovery.favorites'))).length>=1)});
@@ -94,15 +94,15 @@ try{
     await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');assert.equal(await page.evaluate(()=>document.activeElement.className),'menu-toggle')}
    else{assert.equal(await toggle.isVisible(),false);assert.ok(await page.locator('#primaryNav').isVisible())}});
   await check(`${width} touch targets >=44px`,async()=>{const bad=await page.evaluate(()=>[...document.querySelectorAll('.cat-tile,.task-chip,.nav-search,.tool-open,.favorite-btn,.pill,.skip,header .brand')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').map(e=>{const r=e.getBoundingClientRect();return[e.className,Math.round(r.width),Math.round(r.height)]}).filter(([,w,h])=>w<44||h<44));assert.deepEqual(bad,[])});
-  await check(`${width} keyboard operates category tile`,async()=>{await home();await cp.locator('.cat-tile[data-cat="writing-text"]').focus();await cp.keyboard.press('Enter');await cp.waitForSelector('#categoryTools .toolcard');await cp.waitForTimeout(150);assert.equal(await cp.evaluate(()=>document.activeElement.id),'categoryTitle');await home()});
+  await check(`${width} keyboard operates category tile`,async()=>{await home();await cp.locator('.cat-tile[data-cat="writing-text"]').focus();await cp.keyboard.press('Enter');await cp.waitForSelector('#categoryTools .toolcard');await cp.waitForTimeout(150);assert.match(cp.url(),/category\/writing-text\//);await home()});
   await check(`${width} slash shortcut focuses hero search`,async()=>{await page.locator('body').click({position:{x:2,y:300}});await page.keyboard.press('/');assert.equal(await page.evaluate(()=>document.activeElement.id),'toolSearch');assert.ok(!page.url().includes('#tools'))});
   await check(`${width} nav links and Knowledge present`,async()=>{const t=await page.locator('#primaryNav a').allTextContents();assert.deepEqual(t,['Tools','Learn','Knowledge','Labs','Play','About']);assert.equal(await page.locator('#primaryNav a[href="knowledge/"]').count(),1)});
   await check(`${width} category tiles start in first screen`,async()=>{const y=await page.evaluate(()=>Math.round(document.querySelector('.cat-tile').getBoundingClientRect().top+scrollY));console.log('first tile top',width,y);assert.ok(y<=(width>=1024?500:520),'first tile at '+y)});
-  await check(`${width} privacy copy intact`,async()=>{assert.equal(await page.locator('.privacy h2').textContent(),'Your Data.Your Browser.Your Control.');assert.equal(await page.locator('.privacy-copy > p').innerText(),'GoVibeTool is designed with your privacy in mind. Our browser-based tools process your files and information directly on your device, giving you greater control over your data. Our tools also work without an internet connection, and no account is required.');assert.equal(await page.locator('h1').count(),1)});
+  await check(`${width} privacy copy intact`,async()=>{assert.equal(await page.locator('.privacy h2').textContent(),'Your Data.Your Browser.Your Control.');assert.equal(await page.locator('.privacy-copy > p').innerText(),'GoVibeTool is designed with your privacy in mind. Most tools run entirely in your browser, and your files are never uploaded. Tools that need the internet say so. Once the site has loaded, most tools also work without a connection, and no account is required.');assert.equal(await page.locator('h1').count(),1)});
   await check(`${width} no page errors`,async()=>assert.deepEqual(errs,[]));
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(300);await page.screenshot({path:`${dir}/home-${width}.png`,fullPage:false});
   if(width===375){await page.locator('.menu-toggle').click();await page.screenshot({path:`${dir}/menu-open-375.png`});}
-  if(width===1440||width===390){await page.locator('.cat-tile[data-cat="ai-prompts"]').click();await page.waitForTimeout(400);await page.screenshot({path:`${dir}/category-ai-prompts-${width}.png`});}
+  if(width===1440||width===390){await page.locator('.cat-tile[data-cat="agentic-tools"]').click();await page.waitForTimeout(400);await page.screenshot({path:`${dir}/category-agentic-tools-${width}.png`});}
   await cctx.close();await ctx.tracing.stop(widthFails?{path:`${dir}/trace-${width}.zip`}:undefined);await ctx.close();
  }
  const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});const page=await ctx.newPage();await page.goto(base);

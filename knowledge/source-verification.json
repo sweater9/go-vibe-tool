@@ -10949,7 +10949,7 @@
    "verification_date": "2026-10-09",
    "claims": [
     {
-     "claim": "Abstract: FlashAttention-2 reached only 35% utilisation on H100; three techniques (asynchrony with warp specialisation, interleaved matmul/softmax, FP8 block quantisation with incoherent processing).",
+     "claim": "Abstract: FlashAttention-2 reached only 35% utilisation on H100; three techniques (asynchrony with warp specialisation, interleaved matmul/softmax, FP8 block quantization with incoherent processing).",
      "status": "VERIFIED",
      "primary_source": "https://arxiv.org/abs/2407.08608; https://github.com/Dao-AILab/flash-attention",
      "source_date": "read 2026-10-09",

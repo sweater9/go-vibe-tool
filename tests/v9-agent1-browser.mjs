@@ -120,7 +120,7 @@ try {
     for (const [id, cat] of TOOL_CASES) {
       await page.goto(base + "?category=" + cat);
       assert.equal(await page.locator(`#categoryTools [data-open="${id}"]`).count(), 1, `${id} in ${cat}`);
-      for (const other of ["ai-prompts", "productivity", "files-pdf", "images-design", "business-finance", "writing-text"]) {
+      for (const other of ["agentic-tools", "productivity", "pdf-tools", "images-design", "business-finance", "writing-text"]) {
         await page.goto(base + "?category=" + other);
         assert.equal(await page.locator(`#categoryTools [data-open="${id}"]`).count(), 0, `${id} must not be in ${other}`);
       }

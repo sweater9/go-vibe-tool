@@ -5,7 +5,7 @@ A small pill beside the heading of the PDF Editor, PDF Compare and the game work
 | Status | Meaning |
 | --- | --- |
 | Ready offline | A service worker is active **and** every file the feature needs is present in Cache Storage. |
-| Download required | The feature has optional offline files the user can download (PDF engine, fonts and character maps) and some are not saved yet. Use *Prepare offline* in a Media Tools page. |
+| Offline needs a download | The feature has optional offline files the user can download (PDF engine, fonts and character maps) and some are not saved yet. Use *Prepare offline* in a Media Tools page. |
 | Online required | No active worker (for example a first visit), or files a page needs are missing (evicted, or not yet loaded). Visiting the page online fills them. |
 | Checking offline availability | The first answer is not known yet. It settles in a few seconds and is re-checked on focus, on online/offline changes, and when the worker is replaced or updated. |
 

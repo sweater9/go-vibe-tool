@@ -1,7 +1,7 @@
 {
   "version": 1,
   "synonyms": {
-    "quantisation": [
+    "quantization": [
       "quantization"
     ],
     "optimisation": [
@@ -865,7 +865,7 @@
         "quantized model worse",
         "quantization quality",
         "quality dropped after quantiz",
-        "quantised model worse",
+        "quantized model worse",
         "4 bit quality"
       ],
       "pages": [
@@ -1831,7 +1831,7 @@
       "id": "v3-quant-vs-distill",
       "phrases": [
         "quantization vs distillation",
-        "quantisation vs distillation",
+        "quantization vs distillation",
         "distillation vs quantization",
         "quantize or distill",
         "distill or quantize"
@@ -3519,7 +3519,7 @@
       "id": "v3-quant",
       "terms": [
         "quantization",
-        "quantisation",
+        "quantization",
         "gptq",
         "awq",
         "int4",

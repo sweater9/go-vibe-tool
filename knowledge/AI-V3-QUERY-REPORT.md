@@ -121,7 +121,7 @@ Positive queries with a false positive (confident wrong page or unexpected tool)
 | pass | definition | What are scaling laws in AI? | scaling-laws | 116 | yes | — |
 | pass | definition | What is instruction tuning? | instruction-tuning | 100 | yes | — |
 | pass | definition | What is LoRA? | lora-and-peft | 81 | yes | — |
-| pass | definition | What is model quantization? | quantization | 73 | yes | — |
+| pass | definition | What is model quantization? | quantization | 83 | yes | — |
 | pass | definition | What is knowledge distillation? | knowledge-distillation | 101 | yes | — |
 | pass | definition | What is speculative decoding? | speculative-decoding | 114 | yes | — |
 | pass | definition | What is a small language model? | small-language-models | 102 | yes | — |
@@ -217,7 +217,7 @@ Positive queries with a false positive (confident wrong page or unexpected tool)
 | pass | comparison | process supervision vs outcome supervision | prm-vs-orm | 85 | yes | — |
 | pass | comparison | pgvector vs vector database | pgvector | 100 | yes | — |
 | pass | comparison | open source vs closed LLMs | open-weights-models | 104 | yes | — |
-| pass | comparison | quantization vs distillation | knowledge-distillation | 78 | yes | — |
+| pass | comparison | quantization vs distillation | quantization | 89 | yes | — |
 | pass | comparison | PPO vs DQN | proximal-policy-optimization | 84 | yes | — |
 | pass | comparison | NIST AI RMF vs ISO 42001 | nist-ai-rmf | 129 | yes | — |
 | pass | comparison | LangChain vs LlamaIndex | llamaindex | 98 | yes | — |

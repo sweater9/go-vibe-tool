@@ -95,7 +95,7 @@ try {
     assert.equal(listed, BASELINE_LISTED + ALL.length + STANDALONE_PDF_EDITOR + STANDALONE_PDF_COMPARE, "V8 baseline tools + the ten V9 tools + the standalone PDF Editor and PDF Compare");
   });
   await check("categories: each V9 tool appears in exactly its category view", async () => {
-    const SLUG = { "Developer": "developer", "Privacy & Safety": "privacy-security", "Privacy & Security": "privacy-security", "Links & Web": "links-web", "Images & Design": "images-design", "PDF & Tables": "files-pdf", "Writing & Text": "writing-text" };
+    const SLUG = { "Developer": "developer", "Privacy & Safety": "privacy-security", "Privacy & Security": "privacy-security", "Links & Web": "links-web", "Images & Design": "images-design", "PDF & Tables": "pdf-tools", "Writing & Text": "writing-text" };
     const cat = await page.evaluate((ALL) => Object.fromEntries(tools.filter((t) => ALL.includes(t[0])).map((t) => [t[0], t[1]])), ALL);
     for (const id of ALL) {
       const slug = SLUG[cat[id]];

@@ -24,7 +24,7 @@ try {
    await panel.getByLabel('Learning difficulty').selectOption(level);
    const hrefs = await panel.locator('ol a').evaluateAll(links => links.map(link => new URL(link.href).pathname.split('/').pop().replace('.html','')));
    assert.deepEqual(hrefs, levels[level]);
-   assert.equal(await panel.locator('progress').getAttribute('max'), '4');
+   assert.equal(await panel.locator('progress').getAttribute('max'), String(levels[level].length));
   }
  });
  await check('search result titles are visible without scrolling at 1280x800 and 375x800', async () => {

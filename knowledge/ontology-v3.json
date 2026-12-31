@@ -4354,7 +4354,7 @@
     "Top-1 or top-2 routing with load-balancing loss.",
     "Expert parallelism across GPUs.",
     "Shared experts alongside routed ones.",
-    "Quantise experts to cut memory."
+    "Quantize experts to cut memory."
    ],
    "common_failure_modes": [
     "Load imbalance, with some experts overused.",
@@ -4365,7 +4365,7 @@
    "troubleshooting": [
     {
      "symptom": "Cannot fit the model in memory",
-     "remedy": "Quantise, offload, or use fewer experts/smaller variant."
+     "remedy": "Quantize, offload, or use fewer experts/smaller variant."
     },
     {
      "symptom": "Throughput lower than expected",
@@ -5188,7 +5188,7 @@
    "page_kind": "concept",
    "url": "knowledge/kv-cache.html",
    "plain_english_definition": "When a model writes a long answer, it would be wasteful to re-read the whole conversation for every new word. It stores intermediate results (the \"KV cache\") from earlier words and reuses them. That makes generation faster but uses a lot of memory as the conversation grows.",
-   "technical_definition": "For each layer, keys and values of previous tokens are retained, giving per-token decode cost linear in context but memory O(layers × heads × head_dim × tokens × batch). Techniques to reduce or manage it: multi-query and grouped-query attention (Shazeer, 2019; Ainslie et al., 2023), PagedAttention (Kwon et al., 2023, vLLM), cache quantisation, prefix caching and eviction/compression policies. Prompt-caching features offered by providers reuse computed prefixes (Prompt Caching).",
+   "technical_definition": "For each layer, keys and values of previous tokens are retained, giving per-token decode cost linear in context but memory O(layers × heads × head_dim × tokens × batch). Techniques to reduce or manage it: multi-query and grouped-query attention (Shazeer, 2019; Ainslie et al., 2023), PagedAttention (Kwon et al., 2023, vLLM), cache quantization, prefix caching and eviction/compression policies. Prompt-caching features offered by providers reuse computed prefixes (Prompt Caching).",
    "aliases": [
     "key value cache",
     "KV caching",
@@ -5240,7 +5240,7 @@
     "Paged KV memory management.",
     "GQA/MQA models to shrink cache size.",
     "Prefix/prompt caching for shared system prompts.",
-    "KV quantisation for long contexts."
+    "KV quantization for long contexts."
    ],
    "common_failure_modes": [
     "Out-of-memory at long context or high concurrency.",
@@ -5250,7 +5250,7 @@
    "troubleshooting": [
     {
      "symptom": "OOM with many concurrent users",
-     "remedy": "Reduce max context/batch, use paged KV engines, quantise cache, or use a GQA model."
+     "remedy": "Reduce max context/batch, use paged KV engines, quantize cache, or use a GQA model."
     },
     {
      "symptom": "Latency high on repeated prompts",
@@ -5738,7 +5738,7 @@
    "page_kind": "concept",
    "url": "knowledge/lora-and-peft.html",
    "plain_english_definition": "Fully fine-tuning a giant model means updating billions of numbers. LoRA freezes the original and trains a tiny add-on instead — often a small fraction of the size — so tuning fits on far smaller hardware and you can keep many small add-ons for different tasks.",
-   "technical_definition": "LoRA (Hu et al., 2021) reparameterises weight updates as ΔW = BA with low rank r, injected into attention (and often MLP) projections; at inference adapters can be merged into the base weights or served separately. QLoRA (Dettmers et al., 2023) fine-tunes adapters on a 4-bit quantised base. Other PEFT families: adapters (Houlsby et al., 2019), prefix/prompt tuning, DoRA. Quality is often close to full fine-tuning on many tasks but not always, particularly for large distribution shifts.",
+   "technical_definition": "LoRA (Hu et al., 2021) reparameterises weight updates as ΔW = BA with low rank r, injected into attention (and often MLP) projections; at inference adapters can be merged into the base weights or served separately. QLoRA (Dettmers et al., 2023) fine-tunes adapters on a 4-bit quantized base. Other PEFT families: adapters (Houlsby et al., 2019), prefix/prompt tuning, DoRA. Quality is often close to full fine-tuning on many tasks but not always, particularly for large distribution shifts.",
    "aliases": [
     "LoRA",
     "QLoRA",
@@ -5802,7 +5802,7 @@
    ],
    "common_failure_modes": [
     "Rank too low to learn the task, or alpha/LR mis-set.",
-    "Merging into a quantised base without care, degrading quality.",
+    "Merging into a quantized base without care, degrading quality.",
     "Adapter/base version mismatch.",
     "Overfitting small datasets."
    ],
@@ -5813,7 +5813,7 @@
     },
     {
      "symptom": "Quality drops after merge",
-     "remedy": "Merge into the full-precision base then quantise, and re-evaluate."
+     "remedy": "Merge into the full-precision base then quantize, and re-evaluate."
     }
    ],
    "practical_guide": [
@@ -5958,9 +5958,9 @@
    "page_kind": "concept",
    "url": "knowledge/quantization.html",
    "plain_english_definition": "Model weights are stored as numbers. Rounding them to fewer bits shrinks the model — sometimes by 2–4× or more — so it fits on a smaller GPU or laptop. The price is a small loss of accuracy that depends on how aggressively you round and which method you use.",
-   "technical_definition": "Methods: post-training quantisation (GPTQ, Frantar et al., 2022; AWQ, Lin et al., 2023; LLM.int8(), Dettmers et al., 2022), quantisation-aware training, and file formats such as GGUF used by llama.cpp with various k-quant schemes. Weight-only quantisation reduces memory and memory-bandwidth-bound decoding time; activation and KV-cache quantisation address other bottlenecks. Outlier activations are a known difficulty. Effects on quality, especially for reasoning and long context, must be measured per model.",
+   "technical_definition": "Methods: post-training quantization (GPTQ, Frantar et al., 2022; AWQ, Lin et al., 2023; LLM.int8(), Dettmers et al., 2022), quantization-aware training, and file formats such as GGUF used by llama.cpp with various k-quant schemes. Weight-only quantization reduces memory and memory-bandwidth-bound decoding time; activation and KV-cache quantization address other bottlenecks. Outlier activations are a known difficulty. Effects on quality, especially for reasoning and long context, must be measured per model.",
    "aliases": [
-    "quantisation",
+    "quantization",
     "4-bit quantization",
     "8-bit",
     "GPTQ",
@@ -5976,7 +5976,7 @@
    "acronyms": [],
    "user_intents": [
     "fit a model in less memory",
-    "choose a quantisation level or format"
+    "choose a quantization level or format"
    ],
    "natural_language_questions": [
     "What is model quantization?",
@@ -6001,7 +6001,7 @@
    "contrasted_with": [
     {
      "ref": "knowledge-distillation",
-     "difference": "Distillation trains a smaller model; quantisation shrinks the numbers of an existing model.",
+     "difference": "Distillation trains a smaller model; quantization shrinks the numbers of an existing model.",
      "resolves_to_page": true
     }
    ],
@@ -6014,19 +6014,19 @@
    ],
    "implementation_patterns": [
     "Start with 8-bit; test 4-bit variants on your tasks.",
-    "Use pre-quantised checkpoints from trusted sources.",
-    "Quantise the KV cache for long contexts when supported.",
+    "Use pre-quantized checkpoints from trusted sources.",
+    "Quantize the KV cache for long contexts when supported.",
     "Evaluate quality before and after on your own prompts."
    ],
    "common_failure_modes": [
     "Quality loss unnoticed because only perplexity was checked.",
     "Tool-use or reasoning degrading more than chat.",
-    "Untrusted quantised files from unknown uploaders.",
+    "Untrusted quantized files from unknown uploaders.",
     "Format incompatible with the runtime."
    ],
    "troubleshooting": [
     {
-     "symptom": "Outputs degrade after quantising",
+     "symptom": "Outputs degrade after quantizing",
      "remedy": "Try a higher-bit variant or different method; evaluate on task-specific tests."
     },
     {
@@ -6115,7 +6115,7 @@
    "contrasted_with": [
     {
      "ref": "quantization",
-     "difference": "Quantisation compresses numbers; distillation trains a different, smaller model.",
+     "difference": "Quantization compresses numbers; distillation trains a different, smaller model.",
      "resolves_to_page": true
     },
     {
@@ -6227,7 +6227,7 @@
    "contrasted_with": [
     {
      "ref": "quantization",
-     "difference": "Quantisation makes each step cheaper; speculative decoding reduces the number of expensive steps.",
+     "difference": "Quantization makes each step cheaper; speculative decoding reduces the number of expensive steps.",
      "resolves_to_page": true
     }
    ],
@@ -6296,7 +6296,7 @@
    "page_kind": "concept",
    "url": "knowledge/small-language-models.html",
    "plain_english_definition": "Not every job needs the biggest model. Small language models are lighter versions that can run on a laptop or phone and, when tuned for a specific task like classification or extraction, can do it well, quickly and cheaply.",
-   "technical_definition": "No fixed boundary defines \"small\"; the term commonly covers models from hundreds of millions to a few billion parameters. Techniques include careful data curation (\"textbook-quality\" data, Gunasekar et al., 2023), distillation, pruning and quantisation. Examples of families from various vendors exist (Phi, Gemma and others) — names and capabilities change quickly and should be checked against current model cards.",
+   "technical_definition": "No fixed boundary defines \"small\"; the term commonly covers models from hundreds of millions to a few billion parameters. Techniques include careful data curation (\"textbook-quality\" data, Gunasekar et al., 2023), distillation, pruning and quantization. Examples of families from various vendors exist (Phi, Gemma and others) — names and capabilities change quickly and should be checked against current model cards.",
    "aliases": [
     "SLM",
     "SLMs",
@@ -6368,7 +6368,7 @@
     "Define the narrow task and quality bar.",
     "Shortlist SLMs; read current model cards.",
     "Evaluate on your data.",
-    "Quantise for the target device.",
+    "Quantize for the target device.",
     "Add escalation path."
    ],
    "when_to_use": "Use for classification, extraction, routing, on-device assistants and cost-sensitive workloads.",
@@ -8642,7 +8642,7 @@
    "page_kind": "concept",
    "url": "knowledge/vllm.html",
    "plain_english_definition": "vLLM is software for running language models efficiently for many users at once. It manages GPU memory cleverly and batches requests continuously, so a single GPU server can answer far more requests than a naive setup.",
-   "technical_definition": "Introduced with PagedAttention (Kwon et al., 2023) and a PyTorch Foundation hosted project since 2025, vLLM stores KV cache in non-contiguous blocks to reduce fragmentation, and schedules requests with continuous batching. Common features: OpenAI-compatible HTTP server, tensor/pipeline parallelism, prefix caching, quantisation support, speculative decoding, guided decoding backends (Constrained Decoding (Guided Generation)), LoRA adapter serving, and multi-modal model support. Hardware support (NVIDIA, AMD, others), supported models and flags change frequently.",
+   "technical_definition": "Introduced with PagedAttention (Kwon et al., 2023) and a PyTorch Foundation hosted project since 2025, vLLM stores KV cache in non-contiguous blocks to reduce fragmentation, and schedules requests with continuous batching. Common features: OpenAI-compatible HTTP server, tensor/pipeline parallelism, prefix caching, quantization support, speculative decoding, guided decoding backends (Constrained Decoding (Guided Generation)), LoRA adapter serving, and multi-modal model support. Hardware support (NVIDIA, AMD, others), supported models and flags change frequently.",
    "aliases": [
     "vLLM server",
     "vllm serve",
@@ -8711,7 +8711,7 @@
    "troubleshooting": [
     {
      "symptom": "CUDA out of memory",
-     "remedy": "Reduce max model length / GPU memory utilisation, quantise, or add GPUs."
+     "remedy": "Reduce max model length / GPU memory utilisation, quantize, or add GPUs."
     },
     {
      "symptom": "Server fails to start",
@@ -8761,7 +8761,7 @@
    "page_kind": "concept",
    "url": "knowledge/llama-cpp.html",
    "plain_english_definition": "llama.cpp is a lightweight program for running language models on ordinary computers — laptops, desktops, even phones — without needing a data-centre GPU. It uses compressed model files so big models fit in modest memory.",
-   "technical_definition": "Created by Georgi Gerganov and built on the GGML tensor library; model files use the GGUF container with multiple quantisation types. Features include CPU SIMD kernels, Metal/CUDA/Vulkan and other backends, partial GPU offload, a server, grammar-based sampling (GBNF Grammars (llama.cpp)) and multimodal model support in recent builds. Repository ownership and organisation have changed; verify the canonical location. Wrappers such as Ollama and various GUIs build on it or similar engines.",
+   "technical_definition": "Created by Georgi Gerganov and built on the GGML tensor library; model files use the GGUF container with multiple quantization types. Features include CPU SIMD kernels, Metal/CUDA/Vulkan and other backends, partial GPU offload, a server, grammar-based sampling (GBNF Grammars (llama.cpp)) and multimodal model support in recent builds. Repository ownership and organisation have changed; verify the canonical location. Wrappers such as Ollama and various GUIs build on it or similar engines.",
    "aliases": [
     "llama cpp",
     "llamacpp",
@@ -8815,7 +8815,7 @@
     "Metal / CUDA / Vulkan backends"
    ],
    "implementation_patterns": [
-    "Choose quantisation by memory budget (test quality).",
+    "Choose quantization by memory budget (test quality).",
     "Offload as many layers to GPU as fits.",
     "Bind the server to localhost unless secured.",
     "Use grammars for structured output."
@@ -8829,7 +8829,7 @@
    "troubleshooting": [
     {
      "symptom": "Very slow generation",
-     "remedy": "Check that GPU offload is active; use a smaller quantisation or model."
+     "remedy": "Check that GPU offload is active; use a smaller quantization or model."
     },
     {
      "symptom": "Model fails to load",
@@ -8942,7 +8942,7 @@
     },
     {
      "symptom": "Slow responses",
-     "remedy": "Pick a smaller or more quantised model; confirm GPU use."
+     "remedy": "Pick a smaller or more quantized model; confirm GPU use."
     }
    ],
    "practical_guide": [
@@ -8982,7 +8982,7 @@
    "page_kind": "concept",
    "url": "knowledge/onnx-runtime.html",
    "plain_english_definition": "ONNX is a common file format for AI models; ONNX Runtime is a fast, portable engine that runs those files on many kinds of hardware and platforms, including phones and web browsers. It is popular for shipping smaller models inside applications.",
-   "technical_definition": "ONNX defines a model graph and operator set; ONNX Runtime applies graph optimisations and dispatches to execution providers. Export from PyTorch/TensorFlow uses exporters that may need operator-set/version care. Browser deployment uses WebAssembly/WebGPU backends (ONNX Runtime Web) and libraries such as Transformers.js build on it. Generative-model support, quantisation tooling and provider coverage vary by version.",
+   "technical_definition": "ONNX defines a model graph and operator set; ONNX Runtime applies graph optimisations and dispatches to execution providers. Export from PyTorch/TensorFlow uses exporters that may need operator-set/version care. Browser deployment uses WebAssembly/WebGPU backends (ONNX Runtime Web) and libraries such as Transformers.js build on it. Generative-model support, quantization tooling and provider coverage vary by version.",
    "aliases": [
     "ONNX",
     "ORT",
@@ -9036,13 +9036,13 @@
     "DirectML"
    ],
    "implementation_patterns": [
-    "Export, validate numerical parity, quantise, deploy.",
+    "Export, validate numerical parity, quantize, deploy.",
     "Pick execution providers per platform.",
     "In-browser inference for privacy-preserving demos."
    ],
    "common_failure_modes": [
     "Unsupported operators during export.",
-    "Numerical drift after export or quantisation.",
+    "Numerical drift after export or quantization.",
     "Large model downloads in browsers.",
     "Provider-specific behaviour differences."
    ],
@@ -9059,7 +9059,7 @@
    "practical_guide": [
     "Export with a recent opset.",
     "Validate outputs against the original.",
-    "Optimise/quantise.",
+    "Optimise/quantize.",
     "Test per target platform.",
     "Mind download size for web."
    ],
@@ -9170,7 +9170,7 @@
    "troubleshooting": [
     {
      "symptom": "OOM on load",
-     "remedy": "Use lower precision, device_map/offload or quantised variants."
+     "remedy": "Use lower precision, device_map/offload or quantized variants."
     },
     {
      "symptom": "Tokenizer/model mismatch",
@@ -9333,7 +9333,7 @@
    "page_kind": "comparison",
    "url": "knowledge/local-runtimes-compared.html",
    "plain_english_definition": "\"What should I run my model with?\" depends on who is using it and on what hardware. One person on a laptop wants something easy; a team serving hundreds of users wants throughput; an app that runs in the browser wants something portable.",
-   "technical_definition": "| Runtime | Sweet spot | Hardware | Format | Caveat | |---|---|---|---|---| | Ollama | Easy local use, dev | CPU/GPU, Apple Silicon | GGUF models via its library | Not built for high concurrency | | llama.cpp | Efficient local inference, fine control | CPU/GPU/mobile | GGUF | More manual setup | | vLLM | Multi-user GPU serving | GPU servers | HF-format weights, many quantisations | GPU-centric; setup complexity | | ONNX Runtime | Portable deployment, browser/mobile | CPU/GPU/NPU | ONNX | Export/operator support limits | | Hugging Face Transformers and the Hub | Research, fine-tuning, broad model access | GPU/CPU | Safetensors/PyTorch | Not tuned for production throughput by default | Capabilities change quickly — treat as orientation and verify.",
+   "technical_definition": "| Runtime | Sweet spot | Hardware | Format | Caveat | |---|---|---|---|---| | Ollama | Easy local use, dev | CPU/GPU, Apple Silicon | GGUF models via its library | Not built for high concurrency | | llama.cpp | Efficient local inference, fine control | CPU/GPU/mobile | GGUF | More manual setup | | vLLM | Multi-user GPU serving | GPU servers | HF-format weights, many quantizations | GPU-centric; setup complexity | | ONNX Runtime | Portable deployment, browser/mobile | CPU/GPU/NPU | ONNX | Export/operator support limits | | Hugging Face Transformers and the Hub | Research, fine-tuning, broad model access | GPU/CPU | Safetensors/PyTorch | Not tuned for production throughput by default | Capabilities change quickly — treat as orientation and verify.",
    "aliases": [
     "ollama vs vllm",
     "llama.cpp vs ollama vs vllm",
@@ -11810,7 +11810,7 @@
    "page_kind": "concept",
    "url": "knowledge/model-serving-and-inference.html",
    "plain_english_definition": "Running a model for real users is an engineering problem: it must answer quickly, handle many people at once and not cost a fortune. Serving software and GPU choices decide that.",
-   "technical_definition": "LLM inference has a compute-bound prefill phase and a memory-bandwidth-bound decode phase. Techniques: continuous batching, paged KV cache (KV Cache), quantisation (Quantization of AI Models), speculative decoding (Speculative Decoding), tensor/pipeline parallelism, prefix caching, request routing and autoscaling. Metrics: TTFT, inter-token latency, tokens/s, GPU utilisation and cost per million tokens. Engines include vLLM, llama.cpp-based servers, TensorRT-LLM, and managed endpoints from cloud and model providers; verify features per version.",
+   "technical_definition": "LLM inference has a compute-bound prefill phase and a memory-bandwidth-bound decode phase. Techniques: continuous batching, paged KV cache (KV Cache), quantization (Quantization of AI Models), speculative decoding (Speculative Decoding), tensor/pipeline parallelism, prefix caching, request routing and autoscaling. Metrics: TTFT, inter-token latency, tokens/s, GPU utilisation and cost per million tokens. Engines include vLLM, llama.cpp-based servers, TensorRT-LLM, and managed endpoints from cloud and model providers; verify features per version.",
    "aliases": [
     "LLM serving",
     "inference server",
@@ -11884,7 +11884,7 @@
     },
     {
      "symptom": "Cost too high",
-     "remedy": "Quantise, route easy requests to smaller models, cache (LLM Cost Optimization)."
+     "remedy": "Quantize, route easy requests to smaller models, cache (LLM Cost Optimization)."
     }
    ],
    "practical_guide": [
@@ -11996,7 +11996,7 @@
    "troubleshooting": [
     {
      "symptom": "Out of memory",
-     "remedy": "Quantise, shorten context, shard across GPUs, or use a smaller model."
+     "remedy": "Quantize, shorten context, shard across GPUs, or use a smaller model."
     },
     {
      "symptom": "Slow despite a powerful GPU",
@@ -12507,7 +12507,7 @@
    "page_kind": "concept",
    "url": "knowledge/llm-cost-optimization.html",
    "plain_english_definition": "LLM bills grow with the amount of text processed and the size of the model used. Most savings come from not sending unnecessary text, not using a premium model where a cheap one suffices, and reusing work that has already been done.",
-   "technical_definition": "Techniques: prompt compaction and retrieval of only relevant context, output length limits, structured outputs to avoid verbose prose, model cascades/routers (FrugalGPT, Chen et al., 2023), Prompt Caching, batch/offline endpoints where offered, response caching for repeated queries, Thinking Budgets and Reasoning Effort for reasoning models, retries with backoff and caps, distillation (Knowledge Distillation) and quantised self-hosting (Quantization of AI Models). Evaluate quality at each step (How to Evaluate AI Systems and Outputs). Prices and discounts vary by provider and change; always compute with current price lists.",
+   "technical_definition": "Techniques: prompt compaction and retrieval of only relevant context, output length limits, structured outputs to avoid verbose prose, model cascades/routers (FrugalGPT, Chen et al., 2023), Prompt Caching, batch/offline endpoints where offered, response caching for repeated queries, Thinking Budgets and Reasoning Effort for reasoning models, retries with backoff and caps, distillation (Knowledge Distillation) and quantized self-hosting (Quantization of AI Models). Evaluate quality at each step (How to Evaluate AI Systems and Outputs). Prices and discounts vary by provider and change; always compute with current price lists.",
    "aliases": [
     "reduce LLM costs",
     "token cost optimization",
@@ -18185,7 +18185,7 @@
    "page_kind": "concept",
    "url": "knowledge/flashattention-3.html",
    "plain_english_definition": "FlashAttention already avoided wasting memory bandwidth. The next problem was that new GPUs (the H100) can do several things at once, and FlashAttention-2 left much of that on the table. FlashAttention-3 reorganises the work so loading data, multiplying matrices and computing softmax overlap instead of waiting for each other, and it can use the GPU's faster 8-bit floating-point maths. The answer is the same attention, computed faster.",
-   "technical_definition": "The paper (Shah, Bikshandi, Zhang, Thakkar, Ramani and Dao, 2024; arXiv:2407.08608) states that FlashAttention-2 achieved only 35% utilisation on H100 and proposes three techniques for Hopper GPUs: exploiting the asynchrony of Tensor Cores and the Tensor Memory Accelerator (TMA) to overlap computation and data movement through warp specialisation; interleaving block-wise matrix multiplication and softmax; and block quantisation with incoherent processing to exploit hardware FP8 support. Reported results: 1.5–2.0× speedup on H100 with FP16 reaching up to 740 TFLOPs/s (75% utilisation), FP8 close to 1.2 PFLOPs/s, and FP8 FlashAttention-3 with 2.6× lower numerical error than a baseline FP8 attention. These are the authors' measurements on specific hardware and shapes. The repository README (as read on the check date) describes FlashAttention-3 as a beta release for H100/H800 GPUs, CUDA 12.3 or later (12.8 recommended), supporting FP16/BF16 forward and backward and FP8 forward; and describes FlashAttention-4, written in CuTeDSL, as optimised for Hopper and Blackwell GPUs and installable as flash-attn-4. Because FlashAttention-3 is exact attention in the same sense as FlashAttention, quality is unchanged apart from low-precision effects when FP8 is used.",
+   "technical_definition": "The paper (Shah, Bikshandi, Zhang, Thakkar, Ramani and Dao, 2024; arXiv:2407.08608) states that FlashAttention-2 achieved only 35% utilisation on H100 and proposes three techniques for Hopper GPUs: exploiting the asynchrony of Tensor Cores and the Tensor Memory Accelerator (TMA) to overlap computation and data movement through warp specialisation; interleaving block-wise matrix multiplication and softmax; and block quantization with incoherent processing to exploit hardware FP8 support. Reported results: 1.5–2.0× speedup on H100 with FP16 reaching up to 740 TFLOPs/s (75% utilisation), FP8 close to 1.2 PFLOPs/s, and FP8 FlashAttention-3 with 2.6× lower numerical error than a baseline FP8 attention. These are the authors' measurements on specific hardware and shapes. The repository README (as read on the check date) describes FlashAttention-3 as a beta release for H100/H800 GPUs, CUDA 12.3 or later (12.8 recommended), supporting FP16/BF16 forward and backward and FP8 forward; and describes FlashAttention-4, written in CuTeDSL, as optimised for Hopper and Blackwell GPUs and installable as flash-attn-4. Because FlashAttention-3 is exact attention in the same sense as FlashAttention, quality is unchanged apart from low-precision effects when FP8 is used.",
    "aliases": [
     "FlashAttention-3",
     "FlashAttention 3",
@@ -18234,7 +18234,7 @@
     },
     {
      "ref": "quantization",
-     "difference": "FP8 attention quantises the attention computation; weight quantisation shrinks stored weights.",
+     "difference": "FP8 attention quantizes the attention computation; weight quantization shrinks stored weights.",
      "resolves_to_page": true
     }
    ],
@@ -18306,7 +18306,7 @@
     "source_check": {
      "date": "2026-10-09",
      "claims_checked": [
-      "Abstract: FlashAttention-2 reached only 35% utilisation on H100; three techniques (asynchrony with warp specialisation, interleaved matmul/softmax, FP8 block quantisation with incoherent processing).",
+      "Abstract: FlashAttention-2 reached only 35% utilisation on H100; three techniques (asynchrony with warp specialisation, interleaved matmul/softmax, FP8 block quantization with incoherent processing).",
       "Reported results: 1.5–2.0× speedup, FP16 up to 740 TFLOPs/s (75% utilisation), FP8 close to 1.2 PFLOPs/s, 2.6× lower numerical error than a baseline FP8 attention.",
       "Authors: Shah, Bikshandi, Zhang, Thakkar, Ramani, Dao; submitted July 2024.",
       "Repository README: FlashAttention-3 beta for H100/H800, CUDA >= 12.3 (12.8 recommended), FP16/BF16 forward and backward, FP8 forward; FlashAttention-4 in CuTeDSL for Hopper and Blackwell, install flash-attn-4."

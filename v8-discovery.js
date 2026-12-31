@@ -7,16 +7,22 @@
 
 /* ---------- Categories (every listed tool belongs to at least one) ---------- */
 const V8_CATEGORIES=[
- {id:"ai-prompts",label:"Agentic Tools",icon:"sparkle",tone:"h-v",blurb:"Build, improve and compare AI prompts and workflows.",ids:["prompt-improver","ai-prompt-builder","prompt-diff","agentic-workflow-generator","ai-signals","fact-anchor-checker"]},
+ {id:"agentic-tools",label:"Agentic Tools",icon:"sparkle",tone:"h-v",blurb:"Build, improve and compare AI prompts and workflows.",ids:["prompt-improver","ai-prompt-builder","prompt-diff","agentic-workflow-generator","ai-signals","fact-anchor-checker"]},
  {id:"productivity",label:"Productivity",icon:"bolt",tone:"h-a",blurb:"Plan, focus and decide faster.",cats:["Productivity"],exclude:["ai-prompt-builder","agentic-workflow-generator","prompt-diff","prompt-improver"]},
- {id:"files-pdf",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Work with PDFs and spreadsheet-style tables locally.",cats:["PDF & Tables"],ids:["table-formatter"]},
+ {id:"pdf-tools",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Edit, compare, merge and fill PDFs locally in your browser.",cats:["PDF & Tables"],exclude:["table-converter"]},
  {id:"images-design",label:"Images & Design",icon:"image",tone:"h-b",blurb:"Resize, compress and style visuals.",cats:["Images & Design"]},
  {id:"privacy-security",label:"Privacy & Security",icon:"shield",tone:"h-g",blurb:"Redact, check and protect sensitive data.",cats:["Privacy & Safety"]},
  {id:"developer",label:"Developer",icon:"code",tone:"h-t",blurb:"Format, decode and sanitise code and data.",cats:["Developer"]},
  {id:"business-finance",label:"Business & Finance",icon:"briefcase",tone:"h-a",blurb:"Invoices, budgets and pricing maths.",cats:["Business","Money & Calculators"]},
- {id:"writing-text",label:"Writing & Text",icon:"pen",tone:"h-b",blurb:"Clean, compare and polish text.",cats:["Writing & Text","Text"],exclude:["ai-signals","fact-anchor-checker","table-formatter"]},
+ {id:"writing-text",label:"Writing & Text",icon:"pen",tone:"h-b",blurb:"Clean, compare and polish text.",cats:["Writing & Text","Text"],ids:["table-converter"],exclude:["ai-signals","fact-anchor-checker"]},
  {id:"links-web",label:"Links & Web",icon:"link",tone:"h-v",blurb:"Clean, build and inspect links.",cats:["Links & Web"]}
 ];
+
+/* Old category ids that earlier links and bookmarks may still use. */
+const OLD_CATEGORY_IDS={"ai-prompts":"agentic-tools","files-pdf":"pdf-tools"};
+const categorySlug=id=>OLD_CATEGORY_IDS[id]||id;
+const categoryPath=id=>"category/"+categorySlug(id)+"/";
+const categoryTitle=cat=>/\btools$/i.test(cat.label)?cat.label+" — GoVibeTool":cat.label+" tools — GoVibeTool";
 
 /* Icon + tone per catalogue category for tool rows (icons live in the inline sprite in index.html). */
 const ICONS={
@@ -111,7 +117,7 @@ function renderTiles(){
  }
  host.innerHTML=V8_CATEGORIES.map(c=>{
   const n=members(c).size;
-  return '<a class="cat-tile" href="?category='+c.id+'" data-cat="'+c.id+'"><span class="ico sm '+c.tone+'">'+ic(c.icon)+'</span>'+
+  return '<a class="cat-tile" href="'+categoryPath(c.id)+'" data-cat="'+c.id+'"><span class="ico sm '+c.tone+'">'+ic(c.icon)+'</span>'+
    '<span class="ct-text"><strong>'+E(c.label)+'</strong><small>'+plural(n)+'</small></span><span class="ct-go" aria-hidden="true">'+ic("arrow")+'</span></a>';
  }).join("");
 }
@@ -175,18 +181,17 @@ addEventListener("pageshow",e=>{if(e.persisted)renderDiscoveryShelf()});
 addEventListener("storage",e=>{if(e.key&&/^(it_play_|vibearcade:|vibe-(crown|loop)-)/.test(e.key))renderDiscoveryShelf()});
 
 /* ---------- Category view (dedicated view at ?category=<id>) ---------- */
-const baseTitle=document.title;
+const baseTitle=(document.querySelector('meta[name="gvt-home-title"]')||{}).content||document.title;
+const ROOT=new URL(".",document.baseURI).pathname; /* "/" on every page, because category pages set <base href="/"> */
 let lastCategory=null;
 function routeCategory(){
- const id=new URLSearchParams(location.search).get("category");
+ const fromPath=location.pathname.match(/\/category\/([a-z-]+)\/?$/),raw=fromPath?fromPath[1]:new URLSearchParams(location.search).get("category"),id=raw&&categorySlug(raw);
  return V8_CATEGORIES.filter(c=>c.id===id)[0]||null;
 }
-function renderCategoryView(cat){
- const host=$("#categoryView");if(!host)return;
- const list=categoryTools(cat),fav=favs();
- host.innerHTML=
-  '<section class="cv-hero"><div class="wrap">'+
-   '<a class="back-link" href="'+E(location.pathname)+'" data-back>'+ic("arrow")+'<span>All categories</span></a>'+
+function categoryViewHTML(cat,fav){
+ const list=categoryTools(cat);fav=fav||[];
+ return '<section class="cv-hero"><div class="wrap">'+
+   '<a class="back-link" href="'+E(ROOT)+'" data-back>'+ic("arrow")+'<span>All categories</span></a>'+
    '<div class="cv-head"><span class="ico lg '+cat.tone+'">'+ic(cat.icon)+'</span>'+
     '<div class="cv-title"><h1 id="categoryTitle" tabindex="-1">'+E(cat.label)+'</h1><p>'+E(cat.blurb)+'</p></div>'+
     '<span class="count-badge cv-count"><b>'+list.length+'</b> '+(list.length===1?"tool":"tools")+'</span></div>'+
@@ -194,6 +199,12 @@ function renderCategoryView(cat){
   '<section class="sec cv-list" aria-label="'+E(cat.label)+' tools"><div class="wrap"><div class="list" id="categoryTools">'+
    list.map(t=>card(t,fav.indexOf(t[0])>-1)).join("")+'</div></div></section>';
 }
+function renderCategoryView(cat){
+ const host=$("#categoryView");if(!host)return;
+ host.innerHTML=categoryViewHTML(cat,favs());
+}
+/* Used by scripts/build-categories.mjs to write each category's own page with the tool list already in the HTML. */
+window.GVTCategories={list:()=>V8_CATEGORIES.map(c=>({id:c.id,label:c.label,blurb:c.blurb,title:categoryTitle(c),count:categoryTools(c).length,html:categoryViewHTML(c,[]),tools:categoryTools(c).map(t=>({id:t[0],name:t[2],description:t[3]}))})),homeTitle:baseTitle};
 const inCategory=()=>{const v=$("#categoryView");return !!v&&!v.hidden};
 
 /* Show whichever view the URL asks for. Pushing history entries is the caller's job. */
@@ -205,7 +216,7 @@ function applyRoute(opts){
   lastCategory=cat.id;
   renderCategoryView(cat);
   home.hidden=true;view.hidden=false;
-  document.title=cat.label+" tools — GoVibeTool";
+  document.title=categoryTitle(cat);
   window.scrollTo({top:0,behavior:"auto"});
   const h=$("#categoryTitle");if(h&&!opts.initial)h.focus({preventScroll:true});
  }else{
@@ -220,11 +231,11 @@ function applyRoute(opts){
 }
 function openCategory(id){
  if(!V8_CATEGORIES.some(c=>c.id===id))return;
- history.pushState({v8:"category"},"",location.pathname+"?category="+id);
+ history.pushState({v8:"category"},"",ROOT+categoryPath(id));
  applyRoute();
 }
 function openHome(hash){
- history.pushState({v8:"home"},"",location.pathname+(hash||""));
+ history.pushState({v8:"home"},"",ROOT+(hash||""));
  applyRoute({hash:hash});
 }
 function focusSearch(){
@@ -236,6 +247,7 @@ function focusSearch(){
 }
 
 function boot(){
+ {const q=new URLSearchParams(location.search),raw=q.get("category"),cat=raw&&V8_CATEGORIES.filter(c=>c.id===categorySlug(raw))[0];if(cat){q.delete("category");const rest=q.toString();location.replace(ROOT+categoryPath(cat.id)+(rest?"?"+rest:"")+location.hash);return}} /* old ?category= links go to the category's own page */
  renderTiles();renderCatalog();renderDiscoveryShelf();
  applyRoute({initial:true});
  window.addEventListener("popstate",()=>applyRoute());
@@ -244,7 +256,7 @@ function boot(){
  document.addEventListener("click",e=>{
   const a=e.target.closest("a");
   if(a&&plain(e)){
-   if(a.classList.contains("cat-tile")){e.preventDefault();openCategory(a.dataset.cat);return}
+   if(a.classList.contains("cat-tile"))return; /* a real link to the category's own page */
    if(a.hasAttribute("data-back")){e.preventDefault();openHome();return}
    const href=a.getAttribute("href")||"";
    if(inCategory()&&href.charAt(0)==="#"&&href.length>1&&!a.classList.contains("skip")){e.preventDefault();openHome(href);return}

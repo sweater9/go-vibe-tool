@@ -6,7 +6,7 @@ const v21Tools=[
 ["cookie-impact-estimator","Privacy & Safety","Cookie Impact Estimator","Pre-audit cookie and browser-storage descriptions for likely consent impact."],
 ["sql-mock-builder","Developer","SQL & Mock Data Builder","Generate a CREATE TABLE statement and JSON mock record from a simple schema."],
 ["env-diff","Developer",".env Diff & Drift Checker","Compare environment keys and secret-value drift without displaying values."],
-["table-formatter","Writing & Text","Markdown Table ↔ Spreadsheet Formatter","Turn pasted spreadsheet or CSV rows into a Markdown table."],
+["table-formatter","Writing & Text","Markdown Table ↔ Spreadsheet Formatter","One-way and quick: paste spreadsheet or CSV rows and get a tidy Markdown table to copy."],
 ["cron-humanizer","Developer","Cron Humanizer & Collision Checker","Explain common five-field cron expressions and flag obvious collisions."],
 ["prompt-diff","Productivity","Prompt Diff & Regression Inspector","Compare prompt versions and surface instruction additions and removals."],
 ["keyword-balancer","Writing & Text","Semantic Keyword Density Balancer","Measure keyword repetition across a draft without claiming ranking impact."],

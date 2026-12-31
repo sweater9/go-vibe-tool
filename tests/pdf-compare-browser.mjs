@@ -114,7 +114,7 @@ for (const w of WIDTHS) {
   });
 }
 await check('homepage: PDF Compare is listed in PDF & Tables next to the PDF Editor, and opens its own page', async () => {
-  const { ctx, page, errs } = await open(1280); await page.goto(origin + '/?category=files-pdf'); await page.waitForSelector('#categoryView:not([hidden])');
+  const { ctx, page, errs } = await open(1280); await page.goto(origin + '/?category=pdf-tools'); await page.waitForSelector('#categoryView:not([hidden])');
   const names = await page.locator('#categoryView').innerText(); assert.ok(/PDF Compare/.test(names) && /PDF Editor/.test(names), names.slice(0, 200));
   await page.locator('#categoryView').getByText('PDF Compare', { exact: false }).first().click(); await page.waitForURL(/\/tools\/pdf-compare\/?$/); assert.equal(await page.textContent('h1'), 'PDF Compare'); assert.deepEqual(errs, []); await ctx.close();
 });

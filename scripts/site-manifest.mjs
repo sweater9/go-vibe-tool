@@ -8,7 +8,7 @@ export const ROOT_FILE_PATTERN = /^[A-Za-z0-9._-]+\.(js|css)$/; // root scripts 
 
 // Top-level directories that are part of the website. Everything else (node_modules, tests, docs, qa, multiplayer,
 // artifacts, scripts, .git, .github, ...) is never copied.
-export const SITE_DIRS = ['assets', 'vendor', 'tools', 'learn', 'knowledge', 'labs', 'play'];
+export const SITE_DIRS = ['assets', 'vendor', 'tools', 'learn', 'knowledge', 'labs', 'play', 'category'];
 
 // Releases are staged: the four-player Mahjong frontend stays in the repository but is NOT shipped until live
 // multiplayer acceptance passes. Paths (relative to the repo root) that build-static.mjs must never copy and that

@@ -31,7 +31,7 @@ for (const [dir, entries] of Object.entries(PDF_APP)) {
 const js = read('offline-status.js');
 assert.ok(!/serviceWorker\s*\.\s*register|caches\s*\.\s*(?:delete|open\([^)]*\)\s*\.then\(function\s*\(c\)\s*\{\s*return c\.(?:put|add))|\.addAll\(|\.put\(/.test(js), 'indicator must not register workers or write caches');
 assert.ok(!/navigator\.onLine\s*[!=]==?\s*(?:true|false)\s*\?/.test(js) && /getRegistration/.test(js) && /caches\.keys/.test(js), 'readiness is derived from the worker and Cache Storage');
-for (const label of ['Ready offline', 'Download required', 'Online required', 'Checking offline availability']) assert.ok(js.includes(label), label);
+for (const label of ['Ready offline', 'Offline needs a download', 'Online required', 'Checking offline availability']) assert.ok(js.includes(label), label);
 assert.ok(precache.has('offline-status.js') && precache.has('offline-status.css'), 'indicator files are precached');
 assert.ok(!/gvt-offline|offline-status/.test(read('index.html') + read('tools.js') + read('v2-tools.js')), 'no indicators on homepage tiles');
 console.log('offline-status static checks PASS');

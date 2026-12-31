@@ -62,7 +62,7 @@ for (const asset of ["index.html", "v2.css", "tools.js", "v2-tools.js", "v21-too
   if (!sw.includes(`./${asset}`)) failures.push(`Offline cache is missing ${asset}`);
 }
 if (!html.includes("GoVibeTool") || html.includes("GoVibeTool.com") || !html.includes("Private tools.") || html.includes("release candidate")) failures.push("current GoVibeTool product identity is missing or stale");
-if (!html.includes("Your Data.<br>Your Browser.<br><em>Your Control.</em>") || !html.includes("Our tools also work without an internet connection, and no account is required.")) failures.push("privacy-first homepage hero is missing or changed");
+if (!html.includes("Your Data.<br>Your Browser.<br><em>Your Control.</em>") || !html.includes("most tools also work without a connection, and no account is required.")) failures.push("privacy-first homepage hero is missing or changed");
 if (!html.includes("ca-pub-6129942955275199")) failures.push("AdSense publisher script is missing");
 if (!v2.includes('href="tools/pdf-editor/"') || v2.includes('tools/pdf-studio/')) failures.push("Private PDF Tools must link to the current PDF Editor (tools/pdf-editor/)");
 if (!/<a class="tr tr-play"[^>]*>[\s\S]*?Free games at GoVibeArcade[\s\S]*?<\/a>/.test(html)) failures.push("homepage Play tile must point players to GoVibeArcade");
