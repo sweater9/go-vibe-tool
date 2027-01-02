@@ -1,4 +1,4 @@
-const CACHE="govibetool-v8-13";
+const CACHE="govibetool-v8-14";
 const LEGACY_CACHE="govibetool-v2-7";
 // Owned by the scoped worker in /tools/v9-media/ (offline OCR/PDF engines). A global upgrade must not purge it.
 const MEDIA_CACHE_PREFIX="gvt-v9-media-";
@@ -23,7 +23,6 @@ const ASSETS=[
   "./tools/pdf-compare/register.js",
   "./tools.js",
   "./v2-tools.js",
-  "./tools/pdf-tools/pdf-core.js",
   "./v21-tools.js",
   "./prompt-improver-core.js",
   "./v6-tools.js",
@@ -415,7 +414,7 @@ const PRECACHE_CONCURRENCY=6;
    (search data, image encoder, tool and game pages) are saved after the page is idle, when it sends "gvt-precache-rest". Files the
    home page references stay in the install step even when they sit in these folders. */
 const DEFER_FOLDERS=["knowledge/","vendor/","play/","labs/","learn/","tools/"]; // without ./ so the build check does not read them as files
-const KEEP_IN_INSTALL=new Set(["./tools/pdf-tools/pdf-core.js","./tools/file-media/file-media-tools.js","./tools/v9-media/register.js","./tools/v9-media/vendor-assets.json","./tools/pdf-editor/register.js","./tools/pdf-compare/register.js","./play/continue.js"]);
+const KEEP_IN_INSTALL=new Set(["./tools/file-media/file-media-tools.js","./tools/v9-media/register.js","./tools/v9-media/vendor-assets.json","./tools/pdf-editor/register.js","./tools/pdf-compare/register.js","./play/continue.js"]);
 const isDeferred=asset=>!KEEP_IN_INSTALL.has(asset)&&DEFER_FOLDERS.some(folder=>asset.slice(2).startsWith(folder));
 const INSTALL_ASSETS=ASSETS.filter(asset=>!isDeferred(asset)),DEFERRED_ASSETS=ASSETS.filter(isDeferred);
 async function saveAssets(list,concurrency,strict){

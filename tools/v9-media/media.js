@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const titles = {
   "cubic-bezier": "Cubic-Bezier Easing Curve",
   "screenshot-beautifier": "Screenshot Beautifier & 3D Mockup",
-  "pdf-signer": "PDF Signer & Document Flattener",
+  "pdf-signer": "PDF Flattener",
   "offline-ocr": "Offline Image-to-Text OCR",
   "silence-stripper": "Silence Stripper & Audio Leveler",
   "video-gif-trimmer": "Watermark-Free Video/GIF Trimmer",
@@ -441,10 +441,11 @@ async function pdfEngine() {
 }
 function pdfTool() {
   root.innerHTML =
-    '<p class="warning">A visible signature is an image of handwriting or typed text. It is NOT a cryptographic digital signature, identity verification, or proof of consent. Editing invalidates existing digital signatures. Work on a copy.</p><p>Export raster-flattens every page at 1.5×: visible annotations and forms become pixels; selectable text, links, forms, layers and accessibility structure are lost. This is not certified redaction. Encrypted PDFs are unsupported. Limit: 20 MB, 20 pages, 40 million rendered pixels in total.</p>' +
+    '<p>Turns every page into an image at 1.5×: visible annotations and forms become pixels; selectable text, links, forms, layers and accessibility structure are lost. Flattening invalidates existing digital signatures, so work on a copy. This is not certified redaction. Encrypted PDFs are unsupported. Limit: 20 MB, 20 pages, 40 million rendered pixels in total.</p>' +
     field("file", "PDF document", "file", "", 'accept="application/pdf"') +
-    '<button id="loadPdf">Load PDF preview</button><div class="row">' +
-    field("page", "Page to sign", "number", "1", 'min="1" max="20"') +
+    '<button id="loadPdf">Load PDF preview</button>' +
+    field("page", "Page to preview", "number", "1", 'min="1" max="20"') +
+    '<label for="addSig">Also add a visible signature to this page (optional)<input type="checkbox" id="addSig"></label><div id="sigOptions" hidden><p class="warning">A visible signature is an image of handwriting or typed text. It is NOT a cryptographic digital signature, identity verification, or proof of consent.</p><div class="row">' +
     field("sigX", "Left (% of page)", "number", "10", 'min="0" max="95"') +
     field("sigY", "Top (% of page)", "number", "75", 'min="0" max="95"') +
     field(
@@ -462,7 +463,9 @@ function pdfTool() {
       "",
       'maxlength="100"',
     ) +
-    '<button id="typeSignature">Use typed name</button><button id="clearSignature">Clear signature</button><label for="addSig">Add the visible signature<input type="checkbox" id="addSig" checked></label><button id="previewPdf">Update placement preview</button><button id="exportPdf">Export flattened PDF</button><div id="preview"></div>';
+    '<button id="typeSignature">Use typed name</button><button id="clearSignature">Clear signature</button></div><button id="previewPdf">Update preview</button><button id="exportPdf">Export flattened PDF</button><div id="preview"></div>';
+  $("#addSig").onchange = () =>
+    ($("#sigOptions").hidden = !$("#addSig").checked);
   const sig = $("#signature"),
     ctx = sig.getContext("2d");
   ctx.strokeStyle = "#15253b";
@@ -540,7 +543,7 @@ function pdfTool() {
     if (!$("#addSig").checked) return;
     if (!drawn)
       throw Error(
-        "Draw or type a signature, or untick “Add the visible signature”.",
+        "Draw or type a signature, or untick “Also add a visible signature”.",
       );
     const x = (number("sigX", 0, 95) / 100) * c.width,
       y = (number("sigY", 0, 95) / 100) * c.height,
@@ -558,7 +561,7 @@ function pdfTool() {
     const { c } = await render(n);
     if (drawn && $("#addSig").checked) stamp(c);
     $("#preview").replaceChildren(c);
-    say(`Page ${n} of ${doc.numPages}. Check placement before exporting.`);
+    say(`Page ${n} of ${doc.numPages}. Check it before exporting.`);
   }
   $("#loadPdf").onclick = () =>
     task(async () => {
@@ -619,10 +622,10 @@ function pdfTool() {
       check();
       output(
         new Blob([await out.save()], { type: "application/pdf" }),
-        "flattened-visible-signature.pdf",
+        "flattened.pdf",
       );
       say(
-        `Exported ${doc.numPages} image-only pages. No cryptographic signature was created.`,
+        `Exported ${doc.numPages} image-only ${doc.numPages === 1 ? "page" : "pages"}.`,
       );
     });
 }

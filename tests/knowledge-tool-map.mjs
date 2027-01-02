@@ -10,9 +10,9 @@ const readJson = (rel) => JSON.parse(read(rel));
 const failures = [];
 const need = (ok, msg) => { if (!ok) failures.push(msg); };
 
-// 1. the real catalogue: [id, category, name, description] rows in tools.js, v2-tools.js and v21-tools.js
+// 1. the real catalogue: [id, category, name, description] rows in tools.js, v2-tools.js, v21-tools.js and the PDF Editor adapter
 const catalogue = new Map();
-for (const file of ["tools.js", "v2-tools.js", "v21-tools.js"]) {
+for (const file of ["tools.js", "v2-tools.js", "v21-tools.js", "tools/pdf-editor/register.js"]) {
   const re = /\[\s*"([a-z0-9-]+)"\s*,\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\]/g;
   let m;
   while ((m = re.exec(read(file)))) catalogue.set(m[1], { id: m[1], category: m[2], name: m[3] });
@@ -93,7 +93,7 @@ const EXPECT = [
   ["how do i write a better prompt", "ai-prompt-builder"],
   ["remove personal data from text before pasting into chatgpt", "pii-secret-redactor"],
   ["compress an image", "image-studio"],
-  ["merge two pdf files", "pdf-studio"],
+  ["merge two pdf files", "pdf-editor"],
   ["decode a jwt", "oauth-jwt-decoder"],
   ["compare two env files", "env-diff"]
 ];
@@ -111,7 +111,7 @@ need(withBoth.tools.every((t) => t.reason && t.name && t.url), "every recommenda
 const keywordOnly = searchIntelligent(index, lexicon, "image classification models", extras);
 need(!keywordOnly.tools.some((t) => t.id === "image-studio"), "'image' alone must not trigger Image Studio");
 const pdfOnly = searchIntelligent(index, lexicon, "pdf", extras);
-need(!pdfOnly.tools.some((t) => t.id === "pdf-studio"), "a bare keyword must not trigger PDF tools");
+need(!pdfOnly.tools.some((t) => t.id === "pdf-editor"), "a bare keyword must not trigger PDF tools");
 
 if (failures.length) { console.error("TOOL MAP FAILURES (" + failures.length + "):\n" + failures.map((f) => "- " + f).join("\n")); process.exit(1); }
 console.log("tool map checks passed: " + map.tools.length + " tools verified against " + catalogue.size + " catalogue entries");

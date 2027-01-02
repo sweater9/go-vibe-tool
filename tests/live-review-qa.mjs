@@ -56,7 +56,7 @@ async function run(label, w, h) {
   await check('PDF Tools opens the correct tools at ?category=pdf-tools', async () => {
     await page.locator('.cat-tile[data-cat="pdf-tools"]').click(); await page.waitForSelector('#categoryTools .toolcard');
     const ids = await page.locator('#categoryTools .toolcard').evaluateAll(e => e.map(x => x.dataset.tool)).then(a => a.sort());
-    eq(ids.join(','), 'pdf-studio,table-converter,table-formatter', 'tools'); ok(/\?category=pdf-tools$/.test(page.url()), page.url());
+    eq(ids.join(','), 'pdf-compare,pdf-editor,pdf-signer', 'tools'); ok(/\?category=pdf-tools$/.test(page.url()), page.url());
     await page.screenshot({ path: `${out}/${engine}-${label}-pdf-tables.png` }); });
   await check('Back returns to homepage; Forward returns to category', async () => {
     await page.goBack(); await page.waitForSelector('.cat-tile'); ok(!/category=/.test(page.url()), 'url ' + page.url()); eq(await page.locator('.cat-tile').count(), 9, 'tiles after back');

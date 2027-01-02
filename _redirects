@@ -4,3 +4,6 @@
 /play/mahjong-solitaire/ /play/taiwan-mahjong/ 301
 /play/mahjong-solitaire/index.html /play/taiwan-mahjong/ 301
 /play/mahjong-solitaire/* /play/taiwan-mahjong/ 301
+# Private PDF Tools was retired; the PDF Editor covers merge, split and rotate.
+/tools/private-pdf-tools /tools/pdf-editor/ 301
+/tools/private-pdf-tools.html /tools/pdf-editor/ 301

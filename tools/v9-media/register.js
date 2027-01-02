@@ -17,8 +17,8 @@
     [
       "pdf-signer",
       "PDF & Tables",
-      "PDF Signer & Document Flattener",
-      "Add a visible signature and raster-flatten PDFs locally. Not a cryptographic signature.",
+      "PDF Flattener",
+      "Turn every PDF page into an image, so forms, annotations and text can no longer be edited or selected.",
     ],
     [
       "offline-ocr",

@@ -9,7 +9,7 @@
   },
   "areas": {
     "pdf": {
-      "paths": ["tools/pdf-editor/**", "tools/pdf-compare/**", "tools/pdf-studio/**", "tools/private-pdf-tools.html", "tests/pdf-*", "tests/helpers/pdf-*", "tests/fixtures/pdf-v2/**", "scripts/*pdf*"],
+      "paths": ["tools/pdf-editor/**", "tools/pdf-compare/**", "tools/pdf-studio/**", "tests/pdf-*", "tests/helpers/pdf-*", "tests/fixtures/pdf-v2/**", "scripts/*pdf*"],
       "unit": ["test:pdf-studio", "test:pdf-compare"],
       "crossBrowser": true,
       "regression": false

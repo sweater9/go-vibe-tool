@@ -25,7 +25,7 @@ const SEARCH = {
   "og-simulator": ["open graph", "twitter card"],
   "cubic-bezier": ["bezier", "easing curve"],
   "screenshot-beautifier": ["screenshot", "mockup"],
-  "pdf-signer": ["sign pdf", "flattener"],
+  "pdf-signer": ["pdf page into an image", "flattener"],
   "offline-ocr": ["ocr", "image to text"],
   "silence-stripper": ["silence", "audio leveler"],
   "video-gif-trimmer": ["trim video", "gif trimmer"],
@@ -33,8 +33,8 @@ const SEARCH = {
 const MARKER = {
   "sql-formatter": "#v9-sql-in", "file-sha256": "#v9-sha-file", "epoch-matrix": "#v9-ep-in", "og-simulator": "#v9-og-title",
 };
-const BASELINE_LISTED = 59; // accepted V8 baseline db1d375 (reproduced: 59 listed of 74 registered; Freelance Studio retired)
-const STANDALONE_PDF_EDITOR = 1; // the standalone PDF Editor tile (tools/pdf-editor/register.js), listed beside Private PDF Tools
+const BASELINE_LISTED = 58; // 59 minus the retired Private PDF Tools; accepted V8 baseline db1d375 (reproduced: 59 listed of 74 registered; Freelance Studio retired)
+const STANDALONE_PDF_EDITOR = 1; // the standalone PDF Editor tile (tools/pdf-editor/register.js)
 const STANDALONE_PDF_COMPARE = 1; // the standalone PDF Compare tile (tools/pdf-compare/register.js), listed after PDF Editor
 let server = createDistServer(root);
 const port = await server.start();
