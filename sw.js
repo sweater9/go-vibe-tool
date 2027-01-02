@@ -1,4 +1,4 @@
-const CACHE="govibetool-v8-12";
+const CACHE="govibetool-v8-13";
 const LEGACY_CACHE="govibetool-v2-7";
 // Owned by the scoped worker in /tools/v9-media/ (offline OCR/PDF engines). A global upgrade must not purge it.
 const MEDIA_CACHE_PREFIX="gvt-v9-media-";
@@ -376,23 +376,10 @@ const ASSETS=[
   "./tools/pdf-compare/diff.mjs",
   "./tools/pdf-compare/extract.mjs",
   "./tools/pdf-compare/index.html",
-  "./tools/pdf-editor/bake.mjs",
-  "./tools/pdf-editor/editor.css",
-  "./tools/pdf-editor/editor.js",
-  "./tools/pdf-editor/engine/content.mjs",
-  "./tools/pdf-editor/engine/dest.mjs",
-  "./tools/pdf-editor/engine/edit.mjs",
-  "./tools/pdf-editor/engine/fonts.mjs",
-  "./tools/pdf-editor/engine/links.mjs",
-  "./tools/pdf-editor/engine/outline.mjs",
-  "./tools/pdf-editor/engine/reflow.mjs",
-  "./tools/pdf-editor/engine/textmodel.mjs",
-  "./tools/pdf-editor/find-core.mjs",
-  "./tools/pdf-editor/find-ui.mjs",
+  "./tools/pdf-editor/assets/index-BX1vvIKM.js",
+  "./tools/pdf-editor/assets/index-BuuevHOp.css",
+  "./tools/pdf-editor/assets/pdf.worker.min-yatZIOMy.mjs",
   "./tools/pdf-editor/index.html",
-  "./tools/pdf-editor/model.mjs",
-  "./tools/pdf-editor/textedit.mjs",
-  "./tools/pdf-editor/v2ui.js",
   "./tools/gvt-tool-shell.css",
   "./tools/gvt-tool-shell.js",
   "./tools/file-media/file-media-tools.js",

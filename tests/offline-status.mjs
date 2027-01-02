@@ -21,7 +21,7 @@ for (const page of pages) {
   const loaded = [...html.matchAll(/<(?:script|link)[^>]*(?:src|href)="([^"#?:]+\.(?:js|mjs|css))"/g)].map(m => path.posix.normalize(path.posix.join(path.posix.dirname(page), m[1]))).filter(f => !f.endsWith('offline-status.js') && !f.endsWith('offline-status.css'));
   for (const f of loaded) assert.ok(assets.split(',').map(s => path.posix.normalize(path.posix.join(path.posix.dirname(page), s.trim()))).includes(f), `${page}: ${f} is loaded by the page but not declared`);
 }
-const PDF_APP = { 'tools/pdf-editor/': ['editor.js'], 'tools/pdf-compare/': ['compare.js'] };
+const PDF_APP = { 'tools/pdf-editor/': ['assets/index-BX1vvIKM.js'], 'tools/pdf-compare/': ['compare.js'] };
 for (const [dir, entries] of Object.entries(PDF_APP)) {
   const seen = new Set(), walk = f => { if (seen.has(f)) return; seen.add(f); for (const m of read(f).matchAll(/from\s*['"](\.[^'"]+)['"]/g)) { const t = path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])); if (fs.existsSync(t) && !t.includes('v9-media')) walk(t); } };
   entries.forEach(e => walk(dir + e));

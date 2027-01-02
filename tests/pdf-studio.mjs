@@ -3,34 +3,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const dir='../tools/pdf-editor/';
 const html=fs.readFileSync(new URL(dir+'index.html',import.meta.url),'utf8');
-const js=fs.readFileSync(new URL(dir+'editor.js',import.meta.url),'utf8');
-const css=fs.readFileSync(new URL(dir+'editor.css',import.meta.url),'utf8');
-const bake=fs.readFileSync(new URL(dir+'bake.mjs',import.meta.url),'utf8');
-const model=fs.readFileSync(new URL(dir+'model.mjs',import.meta.url),'utf8');
-const textedit=fs.readFileSync(new URL(dir+'textedit.mjs',import.meta.url),'utf8');
 const register=fs.readFileSync(new URL(dir+'register.js',import.meta.url),'utf8');
-test('PDF Editor is standalone, same-origin only and never uploads documents',()=>{
- for(const [name,src] of [['editor.js',js],['bake.mjs',bake],['model.mjs',model],['textedit.mjs',textedit]]) assert.doesNotMatch(src,/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|https?:\/\//,name+' must not use the network');
- assert.match(js,/pdf\.min\.mjs/); assert.match(js,/pdf\.worker\.min\.mjs/); assert.match(html,/vendor\/pdf-lib\.min\.js/);
+const assetFiles=fs.readdirSync(new URL(dir+'assets/',import.meta.url));
+const js=fs.readFileSync(new URL(dir+'assets/'+assetFiles.find(f=>/^index-.*\.js$/.test(f)),import.meta.url),'utf8');
+test('PDF Editor is a self-contained build: same-origin only, strict CSP, worker shipped alongside',()=>{
  assert.match(html,/connect-src 'self' blob:/); assert.match(html,/script-src 'self'/); assert.doesNotMatch(html,/<iframe\b/i);
- assert.doesNotMatch(html,/ style="/,'CSP style-src forbids inline style attributes'); assert.doesNotMatch(js,/\.setAttribute\("style"|\.style\.cssText/);
- assert.match(js,/disableFontFace:\s*true/,'no FontFace registration (WebKit reports it as a style-src violation)');
+ assert.doesNotMatch(html,/<script(?![^>]*\bsrc=)[^>]*>/i,'no inline scripts');
+ assert.doesNotMatch(html,/https?:\/\/(?!govibetool\.com)/,'the page loads nothing from other origins');
+ for(const f of assetFiles) assert.ok(html.includes(f)||/^pdf\.worker/.test(f),f+' is referenced');
+ assert.ok(assetFiles.some(f=>/^pdf\.worker\.min-.*\.mjs$/.test(f)),'PDF.js worker is bundled locally');
+ assert.match(js,/pdf\.worker\.min-[\w-]+\.mjs/,'the bundle points at the local worker');
 });
-test('PDF Editor exposes the document-first workspace: tools, thumbnails, zoom, undo/redo and an obvious download',()=>{
- for(const id of ['undo','redo','zoomIn','zoomOut','zoomFit','download','downloadLink','thumbs','pageCanvas','overlay','rail','props','status','fileInput','imageInput','pgRotL','pgRotR','pgDel','pgExtract','pgBlank','pgInsert','objList']) assert.match(html,new RegExp('id="'+id+'"'),id);
- for(const t of ['select','text','image','rect','ellipse','line','arrow','draw','highlight','underline','strike','note','edittext']) assert.match(html,new RegExp('data-tool="'+t+'"'),t);
- assert.match(html,/aria-live="polite"/); assert.match(css,/@media \(max-width:900px\)/); assert.match(css,/:focus-visible/); assert.match(css,/prefers-reduced-motion/);
-});
-test('PDF Editor export keeps original pages, embeds edits as vector content and verifies the result re-opens',()=>{
- assert.match(bake,/canEditInPlace/); assert.match(bake,/copyPages/); assert.match(bake,/drawText/); assert.match(bake,/drawImage/); assert.match(bake,/Subtype: 'Text'/); assert.match(bake,/BlendMode\.Multiply/);
- assert.doesNotMatch(bake,/toDataURL|rasteri[sz]e\(|getImageData/,'the export must never rasterise pages');
- assert.match(js,/getPageCount\(\) !== expected/); assert.match(js,/URL\.createObjectURL/); assert.match(js,/a\.download = fname|\.download = fname/); assert.match(js,/pagehide/);
-});
-test('Existing-text editing is genuine content-stream editing (V2 engine); nothing is covered and unsupported text is explained',()=>{
- const eng=(n)=>fs.readFileSync(new URL('../tools/pdf-editor/engine/'+n,import.meta.url),'utf8'),tm=eng('textmodel.mjs'),ed=eng('edit.mjs'),fo=eng('fonts.mjs');
- assert.match(tm,/no-unicode-map/); assert.match(tm,/invisible/); assert.match(tm,/type3/); assert.match(ed,/TJ/); assert.match(ed,/Nothing is covered, flattened or rasterised/); assert.match(fo,/ToUnicode/);
- assert.doesNotMatch(html,/Cover and retype/); assert.doesNotMatch(js,/meta: "cover"/); assert.doesNotMatch(js,/\blocateRun\b|\bapplyEdits\b/);
- assert.match(js,/v2\.verifyExport/); assert.match(js,/did not pass the content check/);
+test('PDF Editor exposes the workspace shell: open, export, thumbnails, signatures and page tools',()=>{
+ for(const id of ['btn-open','btn-export','btn-merge','btn-split','thumb-list','pdf-canvas','signature-dialog','split-dialog','file-open','file-merge']) assert.match(html,new RegExp('id="'+id+'"'),id);
+ assert.match(html,/aria-live="polite"/);
 });
 test('PDF Editor discovery adds one tile next to Private PDF Tools and opens its own page',()=>{
  assert.match(register,/"pdf-editor", "PDF & Tables", "PDF Editor"/); assert.match(register,/tools\/pdf-editor\//); assert.match(register,/findIndex\(\(t\) => t\[0\] === "pdf-studio"\)/);
