@@ -14,6 +14,9 @@ test('PDF Editor is a self-contained build: same-origin only, strict CSP, worker
  assert.ok(assetFiles.some(f=>/^pdf\.worker\.min-.*\.mjs$/.test(f)),'PDF.js worker is bundled locally');
  assert.match(js,/pdf\.worker\.min-[\w-]+\.mjs/,'the bundle points at the local worker');
 });
+test('PDF Editor offers no Redact tool or redaction claim while export only covers content',()=>{
+ assert.doesNotMatch(html,/redact/i); assert.doesNotMatch(js,/\{id:"redact",label:/); assert.doesNotMatch(js,/"redactions,/);
+});
 test('PDF Editor exposes the workspace shell: open, export, thumbnails, signatures and page tools',()=>{
  for(const id of ['btn-open','btn-export','btn-merge','btn-split','thumb-list','pdf-canvas','signature-dialog','split-dialog','file-open','file-merge']) assert.match(html,new RegExp('id="'+id+'"'),id);
  assert.match(html,/aria-live="polite"/);
