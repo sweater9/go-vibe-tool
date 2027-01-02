@@ -249,18 +249,19 @@ function focusSearch(){
 }
 
 /* ---------- Tool addresses and labels ----------
-   Opening a tool adds ?tool=<id> to the address (on the homepage or a category page), so a tool can be bookmarked,
-   shared and reopened; closing it removes the parameter. The small label above the tool's title shows the category
+   Opening a tool puts ?tool=<id> in the address (on the homepage or a category page), so a tool can be bookmarked,
+   shared and reopened; closing it removes the parameter. The address is replaced, not pushed, so Back still leaves the
+   page as before and no extra history entries are made. The small label above the tool's title shows the category
    the visitor sees in the lists, not the catalogue's older internal category name. */
 function categoryLabelOf(id){const key=catalogId(id),c=V8_CATEGORIES.filter(c=>members(c).has(key))[0];return c?c.label:null}
-let syncingTool=false,currentTool=null;
+let currentTool=null;
 function toolParam(){return new URLSearchParams(location.search).get("tool")}
-function setToolParam(id,push){
+function setToolParam(id){
  const q=new URLSearchParams(location.search);
  if(id)q.set("tool",id);else q.delete("tool");
  const qs=q.toString(),url=location.pathname+(qs?"?"+qs:"")+location.hash;
  if(url===location.pathname+location.search+location.hash)return;
- try{history[push?"pushState":"replaceState"](Object.assign({},history.state,{gvtTool:id||null}),"",url)}catch(e){}
+ try{history.replaceState(history.state,"",url)}catch(e){}
 }
 function labelWorkspace(id){
  const w=$("#workspace");if(!w)return;
@@ -272,28 +273,19 @@ function linkTools(){
  const prevOpen=openTool,prevClose=typeof closeTool==="function"?closeTool:null;
  openTool=function(id){
   const r=prevOpen.apply(this,arguments),w=$("#workspace");
-  if(w&&w.classList.contains("active")&&byId(id)){currentTool=catalogId(id);labelWorkspace(id);if(!syncingTool)setToolParam(catalogId(id),toolParam()!==catalogId(id))}
+  if(w&&w.classList.contains("active")&&byId(id)){currentTool=catalogId(id);labelWorkspace(id);setToolParam(catalogId(id))}
   return r;
  };
  openTool.__gvtLinked=true;
- if(prevClose){closeTool=function(){const r=prevClose.apply(this,arguments);currentTool=null;if(!syncingTool&&toolParam())setToolParam(null,false);return r}}
+ if(prevClose){closeTool=function(){const r=prevClose.apply(this,arguments);currentTool=null;if(toolParam())setToolParam(null);return r}}
  /* A ?tool=<id> address on first load is opened by the small script at the end of the page; opening it here too would run the tool twice. */
-}
-function syncToolFromURL(){
- const id=toolParam(),w=$("#workspace");if(!w)return;
- syncingTool=true;
- try{
-  if(id&&byId(id)){if(!(w.classList.contains("active")&&currentTool===catalogId(id)))openTool(id)}
-  else if(w.classList.contains("active")&&typeof closeTool==="function")closeTool();
- }finally{syncingTool=false}
- if(id&&byId(id))labelWorkspace(id);
 }
 
 function boot(){
  {const q=new URLSearchParams(location.search),raw=q.get("category"),cat=raw&&V8_CATEGORIES.filter(c=>c.id===categorySlug(raw))[0];if(cat){q.delete("category");const rest=q.toString();location.replace(ROOT+categoryPath(cat.id)+(rest?"?"+rest:"")+location.hash);return}} /* old ?category= links go to the category's own page */
  renderTiles();renderCatalog();renderDiscoveryShelf();
  applyRoute({initial:true});
- window.addEventListener("popstate",()=>{applyRoute();syncToolFromURL()});
+ window.addEventListener("popstate",()=>applyRoute());
  linkTools();
 
  /* Delegated actions: category tiles, Back, open a tool, toggle a favourite, clear search. */
