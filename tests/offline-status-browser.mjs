@@ -51,7 +51,7 @@ await check('PDF Editor and PDF Compare: Offline needs a download until the PDF 
   // A PDF tool page saves the engine by itself once it is idle; hold that back here so this stage can judge the state before the engine is saved.
   await page.addInitScript(() => { const post = ServiceWorker.prototype.postMessage; ServiceWorker.prototype.postMessage = function (m) { if (m && m.type === 'gvt-precache-engine') return; return post.apply(this, arguments); }; });
   await installWorker(page);
-  for (const p of ['/tools/pdf-editor/', '/tools/pdf-compare/']) {
+  for (const p of ['/tools/pdf-compare/']) { // the PDF Editor bundles its engine (PDF.js worker) in its own folder: nothing extra to download
     await page.goto(origin + p); await page.waitForTimeout(500);
     // let the page's own runtime caching settle, then judge
     await page.waitForFunction(() => document.querySelector('.gvt-offline').getAttribute('data-state') !== 'checking', null, { timeout: 20000 });
@@ -68,7 +68,7 @@ await check('PDF Editor and PDF Compare: Offline needs a download until the PDF 
 await check('PDF Editor opened directly (no home visit first) saves its own files and engine, then reads Ready and opens offline', async () => {
   const { ctx, page } = await ctxPage(); await page.goto(origin + '/tools/pdf-editor/');
   await waitState(page, 'ready', 90000); assert.match(await page.textContent('.gvt-offline'), /Ready offline/);
-  await ctx.srv.stop(); await page.reload(); await waitState(page, 'ready'); assert.match(await page.textContent('h1'), /PDF Editor/); await ctx.close();
+  await ctx.srv.stop(); await page.reload(); await waitState(page, 'ready'); assert.match(await page.textContent('h1'), /Edit PDFs privately/); await ctx.close();
 });
 await check('indicator does not displace the existing heading layout', async () => {
   const { ctx, page } = await ctxPage(); await installWorker(page); await page.goto(origin + '/tools/pdf-editor/'); await settled(page, 20000);
@@ -77,8 +77,8 @@ await check('indicator does not displace the existing heading layout', async () 
 });
 await check('PDF Editor on a phone: the indicator is visible beside the welcome heading and the top bar does not overflow', async () => {
   const S = await site(); origin = S.origin; const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage(); page.setDefaultTimeout(30000); await installWorker(page);
-  await page.goto(origin + '/tools/pdf-editor/'); await page.waitForFunction(() => document.querySelector('.welcome .gvt-offline')?.getAttribute('data-state') && document.querySelector('.welcome .gvt-offline').getAttribute('data-state') !== 'checking', null, { timeout: 20000 });
-  const r = await page.evaluate(() => ({ w: getComputedStyle(document.querySelector('.welcome .gvt-offline')).display, t: getComputedStyle(document.querySelector('.topbar .gvt-offline')).display, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, bar: document.querySelector('.topbar').scrollWidth - document.querySelector('.topbar').clientWidth }));
+  await page.goto(origin + '/tools/pdf-editor/'); await page.waitForFunction(() => document.querySelector('.welcome-card .gvt-offline')?.getAttribute('data-state') && document.querySelector('.welcome-card .gvt-offline').getAttribute('data-state') !== 'checking', null, { timeout: 20000 });
+  const r = await page.evaluate(() => ({ w: getComputedStyle(document.querySelector('.welcome-card .gvt-offline')).display, t: document.querySelector('.topbar .gvt-offline').offsetParent === null ? 'none' : 'shown', over: document.documentElement.scrollWidth - document.documentElement.clientWidth, bar: document.querySelector('.topbar').scrollWidth - document.querySelector('.topbar').clientWidth }));
   assert.notEqual(r.w, 'none'); assert.equal(r.t, 'none'); assert.ok(r.over <= 0, 'page overflow'); await ctx.close();
 });
 await browser.close();
