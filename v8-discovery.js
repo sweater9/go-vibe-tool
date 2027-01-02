@@ -8,12 +8,12 @@
 /* ---------- Categories (every listed tool belongs to at least one) ---------- */
 const V8_CATEGORIES=[
  {id:"agentic-tools",label:"Agentic Tools",icon:"sparkle",tone:"h-v",blurb:"Build, improve and compare AI prompts and workflows.",ids:["prompt-improver","ai-prompt-builder","prompt-diff","agentic-workflow-generator","ai-signals","fact-anchor-checker"]},
- {id:"productivity",label:"Productivity",icon:"bolt",tone:"h-a",blurb:"Plan, focus and decide faster.",cats:["Productivity"],exclude:["ai-prompt-builder","agentic-workflow-generator","prompt-diff","prompt-improver"]},
+ {id:"productivity",label:"Productivity",icon:"bolt",tone:"h-a",blurb:"Plan, focus and decide faster.",cats:["Productivity"],exclude:["ai-prompt-builder","agentic-workflow-generator","prompt-diff","prompt-improver","percentage-change"]},
  {id:"pdf-tools",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Edit, compare, merge and fill PDFs locally in your browser.",cats:["PDF & Tables"],exclude:["table-converter"]},
- {id:"images-design",label:"Images & Design",icon:"image",tone:"h-b",blurb:"Resize, compress and style visuals.",cats:["Images & Design"]},
+ {id:"images-design",label:"Images & Design",icon:"image",tone:"h-b",blurb:"Resize, compress and style visuals, and read text from images.",cats:["Images & Design"],ids:["offline-ocr"]},
  {id:"privacy-security",label:"Privacy & Security",icon:"shield",tone:"h-g",blurb:"Redact, check and protect sensitive data.",cats:["Privacy & Safety"]},
  {id:"developer",label:"Developer",icon:"code",tone:"h-t",blurb:"Format, decode and sanitise code and data.",cats:["Developer"]},
- {id:"business-finance",label:"Business & Finance",icon:"briefcase",tone:"h-a",blurb:"Invoices, budgets and pricing maths.",cats:["Business","Money & Calculators"]},
+ {id:"business-finance",label:"Business & Finance",icon:"briefcase",tone:"h-a",blurb:"Invoices, budgets and pricing maths.",cats:["Business","Money & Calculators"],ids:["percentage-change"]},
  {id:"writing-text",label:"Writing & Text",icon:"pen",tone:"h-b",blurb:"Clean, compare and polish text.",cats:["Writing & Text","Text"],ids:["table-converter"],exclude:["ai-signals","fact-anchor-checker"]},
  {id:"links-web",label:"Links & Web",icon:"link",tone:"h-v",blurb:"Clean, build and inspect links.",cats:["Links & Web"]}
 ];
@@ -42,7 +42,9 @@ const allTools=()=>typeof tools!=="undefined"?tools.filter(listed):[];
 const catalogId=id=>typeof retiredTools!=="undefined"&&retiredTools[id]?retiredTools[id]:allTools().some(t=>t[0]===id)?id:window.GVTStudios?.canonical[window.GVTStudios?.aliases[id]]||id;
 const byId=id=>allTools().filter(t=>t[0]===catalogId(id))[0];
 const ic=(name,cls)=>'<svg class="ic'+(cls?" "+cls:"")+'" aria-hidden="true" focusable="false"><use href="#i-'+name+'"/></svg>';
-const iconFor=t=>ICONS[t[1]]||["sparkle","h-v"];
+/* Per-tool icons where one category icon for every row would make the list hard to scan. */
+const TOOL_ICONS={"habit-journal":["book","h-g"],"decision-matrix":["bulb","h-v"],"deadline-planner":["file","h-r"],"meeting-cost":["calc","h-a"],"habit-insights":["flask","h-b"],"focus-timer":["bolt","h-a"],"percentage-change":["calc","h-a"],"offline-ocr":["type","h-b"]};
+const iconFor=t=>TOOL_ICONS[t[0]]||ICONS[t[1]]||["sparkle","h-v"];
 const tok=s=>String(s||"").toLowerCase().replace(/[^a-z0-9+#.]+/g," ").trim().split(/\s+/).filter(Boolean);
 const plural=n=>n+" "+(n===1?"tool":"tools");
 const plain=e=>e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
@@ -246,11 +248,53 @@ function focusSearch(){
  i.focus({preventScroll:true});if(i.select)i.select();
 }
 
+/* ---------- Tool addresses and labels ----------
+   Opening a tool adds ?tool=<id> to the address (on the homepage or a category page), so a tool can be bookmarked,
+   shared and reopened; closing it removes the parameter. The small label above the tool's title shows the category
+   the visitor sees in the lists, not the catalogue's older internal category name. */
+function categoryLabelOf(id){const key=catalogId(id),c=V8_CATEGORIES.filter(c=>members(c).has(key))[0];return c?c.label:null}
+let syncingTool=false,currentTool=null;
+function toolParam(){return new URLSearchParams(location.search).get("tool")}
+function setToolParam(id,push){
+ const q=new URLSearchParams(location.search);
+ if(id)q.set("tool",id);else q.delete("tool");
+ const qs=q.toString(),url=location.pathname+(qs?"?"+qs:"")+location.hash;
+ if(url===location.pathname+location.search+location.hash)return;
+ try{history[push?"pushState":"replaceState"](Object.assign({},history.state,{gvtTool:id||null}),"",url)}catch(e){}
+}
+function labelWorkspace(id){
+ const w=$("#workspace");if(!w)return;
+ const tag=w.querySelector(".workspace-head .tag"),label=categoryLabelOf(id);
+ if(tag&&label&&!tag.classList.contains("new-tag")&&tag.textContent!==label)tag.textContent=label;
+}
+function linkTools(){
+ if(typeof openTool!=="function"||openTool.__gvtLinked)return;
+ const prevOpen=openTool,prevClose=typeof closeTool==="function"?closeTool:null;
+ openTool=function(id){
+  const r=prevOpen.apply(this,arguments),w=$("#workspace");
+  if(w&&w.classList.contains("active")&&byId(id)){currentTool=catalogId(id);labelWorkspace(id);if(!syncingTool)setToolParam(catalogId(id),toolParam()!==catalogId(id))}
+  return r;
+ };
+ openTool.__gvtLinked=true;
+ if(prevClose){closeTool=function(){const r=prevClose.apply(this,arguments);currentTool=null;if(!syncingTool&&toolParam())setToolParam(null,false);return r}}
+ syncToolFromURL();
+}
+function syncToolFromURL(){
+ const id=toolParam(),w=$("#workspace");if(!w)return;
+ syncingTool=true;
+ try{
+  if(id&&byId(id)){if(!(w.classList.contains("active")&&currentTool===catalogId(id)))openTool(id)}
+  else if(w.classList.contains("active")&&typeof closeTool==="function")closeTool();
+ }finally{syncingTool=false}
+ if(id&&byId(id))labelWorkspace(id);
+}
+
 function boot(){
  {const q=new URLSearchParams(location.search),raw=q.get("category"),cat=raw&&V8_CATEGORIES.filter(c=>c.id===categorySlug(raw))[0];if(cat){q.delete("category");const rest=q.toString();location.replace(ROOT+categoryPath(cat.id)+(rest?"?"+rest:"")+location.hash);return}} /* old ?category= links go to the category's own page */
  renderTiles();renderCatalog();renderDiscoveryShelf();
  applyRoute({initial:true});
- window.addEventListener("popstate",()=>applyRoute());
+ window.addEventListener("popstate",()=>{applyRoute();syncToolFromURL()});
+ linkTools();
 
  /* Delegated actions: category tiles, Back, open a tool, toggle a favourite, clear search. */
  document.addEventListener("click",e=>{
