@@ -41,13 +41,14 @@ export async function readCatalogue() {
     res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }).end(fs.readFileSync(f));
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  let browser;
   try {
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.waitForFunction(() => window.GVTCategories);
     return await page.evaluate(() => ({ list: window.GVTCategories.list(), homeTitle: window.GVTCategories.homeTitle }));
-  } finally { await browser.close(); server.close(); }
+  } finally { await browser?.close(); server.close(); } // close the server even when no browser is installed, or the process never exits
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

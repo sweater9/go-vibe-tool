@@ -1,6 +1,6 @@
 # Knowledge search intelligence: relevance report
 
-Run: `node tests/knowledge-search-relevance.mjs`. Dataset: `tests/data/search-relevance-dataset.json` (303 queries; methodology is in the file header).
+Run: `node tests/knowledge-search-relevance.mjs`. Dataset: `tests/data/search-relevance-dataset.json` (302 queries; methodology is in the file header).
 
 **Before** is the unmodified lexical engine (`knowledge/search-core.mjs`). **After** is `searchIntelligent` over the same committed index and lexicon. The solid-match threshold (`minSolidScore`) was not changed. Semantic search stays opt-in and was not used for these numbers.
 
@@ -8,11 +8,11 @@ Run: `node tests/knowledge-search-relevance.mjs`. Dataset: `tests/data/search-re
 
 | Metric | Before | After | Change |
 | --- | --- | --- | --- |
-| Queries passing every check | 72.9% | 100% | +27.1% |
+| Queries passing every check | 73.2% | 100% | +26.8% |
 | Confident answers that are correct (225 queries) | 80% | 100% | +20% |
-| Out-of-scope / ambiguous queries kept weak (38 queries) | 92.1% | 100% | +7.9% |
+| Out-of-scope / ambiguous queries kept weak (37 queries) | 91.9% | 100% | +8.1% |
 | Wrong confident answers (count, lower is better) | 12 | 0 | -12 |
-| Tool recommendation recall (25 queries) | 20% | 100% | +80% |
+| Tool recommendation recall (24 queries) | 20.8% | 100% | +79.2% |
 | Unexpected tool recommendations (count) | 0 | 0 | +0 |
 | Mean reciprocal rank of the first right guide | 0.861 | 0.978 | +0.1 |
 
@@ -32,18 +32,18 @@ Protected queries (passed before): 221. Regressions among them: 0.
 | synonym | 3 | 3 | 3 |
 | troubleshooting | 10 | 7 | 10 |
 | advanced | 4 | 2 | 4 |
-| tool | 23 | 4 | 23 |
+| tool | 22 | 4 | 22 |
 | natural | 9 | 4 | 9 |
 | offtopic | 12 | 12 | 12 |
 | ambiguous | 24 | 21 | 24 |
 | sequence | 5 | 2 | 5 |
 
-## Latency (Node v22.22.0, warm, single process, 303 queries)
+## Latency (Node v22.24.0, warm, single process, 302 queries)
 
 | Engine | p50 | p95 |
 | --- | --- | --- |
-| Before (lexical core) | 6.04 ms | 8.00 ms |
-| After (intelligence layer) | 12.25 ms | 22.92 ms |
+| Before (lexical core) | 3.85 ms | 4.60 ms |
+| After (intelligence layer) | 8.94 ms | 17.39 ms |
 
 ## Queries fixed
 
@@ -98,10 +98,9 @@ Protected queries (passed before): 221. Regressions among them: 0.
 - resize an image for the web → closest pages (tools: image-studio) — was: missing tool: image-studio
 - convert png to webp → closest pages (tools: image-studio) — was: missing tool: image-studio
 - make a favicon from my logo → closest pages (tools: image-studio) — was: missing tool: image-studio
-- merge pdf files → closest pages (tools: pdf-studio) — was: missing tool: pdf-studio
-- split a pdf into separate pages → closest pages (tools: pdf-studio) — was: missing tool: pdf-studio
-- reduce the file size of a pdf → closest pages (tools: pdf-studio) — was: missing tool: pdf-studio
-- rotate pages in a pdf → closest pages (tools: pdf-studio) — was: missing tool: pdf-studio
+- merge pdf files → closest pages (tools: pdf-editor) — was: missing tool: pdf-editor
+- split a pdf into separate pages → closest pages (tools: pdf-editor) — was: missing tool: pdf-editor
+- rotate pages in a pdf → closest pages (tools: pdf-editor) — was: missing tool: pdf-editor
 - decode a base64 string → closest pages (tools: base64) — was: missing tool: base64
 - convert a unix timestamp to a date → closest pages (tools: timestamp) — was: missing tool: timestamp
 - explain this cron expression → closest pages (tools: cron-humanizer) — was: missing tool: cron-humanizer

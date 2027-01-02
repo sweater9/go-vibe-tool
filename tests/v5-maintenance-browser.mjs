@@ -159,8 +159,8 @@ try {
    await page.reload({waitUntil:'networkidle',timeout:45000});await homeReady();assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
    // The home page files are saved at install; the labs and games pages a few seconds later, once the page asks the idle worker. Poll for them.
    const wanted=['/labs/workflow/index.html','/labs/api-playground/index.html','/play/taiwan-mahjong/index.html','/play/word-logic/index.html'];
-   for(let i=0;i<120;i++){const done=await page.evaluate(async w=>{const c=await caches.open('govibetool-v8-13');const k=(await c.keys()).map(r=>new URL(r.url).pathname);return w.every(x=>k.includes(x))},wanted);if(done)break;await page.waitForTimeout(500)}
-   const cached=await page.evaluate(async()=>{const c=await caches.open('govibetool-v8-13');return (await c.keys()).map(r=>new URL(r.url).pathname)});
+   for(let i=0;i<120;i++){const done=await page.evaluate(async w=>{const c=await caches.open('govibetool-v8-14');const k=(await c.keys()).map(r=>new URL(r.url).pathname);return w.every(x=>k.includes(x))},wanted);if(done)break;await page.waitForTimeout(500)}
+   const cached=await page.evaluate(async()=>{const c=await caches.open('govibetool-v8-14');return (await c.keys()).map(r=>new URL(r.url).pathname)});
    for(const path of ['/labs/workflow/index.html','/labs/api-playground/index.html','/play/taiwan-mahjong/index.html','/play/word-logic/index.html']) assert.ok(cached.includes(path),`uncached ${path}`);
    if (!production) {
     await stopServer();

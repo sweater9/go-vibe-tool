@@ -9,7 +9,7 @@
 const V8_CATEGORIES=[
  {id:"agentic-tools",label:"Agentic Tools",icon:"sparkle",tone:"h-v",blurb:"Build, improve and compare AI prompts and workflows.",ids:["prompt-improver","ai-prompt-builder","prompt-diff","agentic-workflow-generator","ai-signals","fact-anchor-checker"]},
  {id:"productivity",label:"Productivity",icon:"bolt",tone:"h-a",blurb:"Plan, focus and decide faster.",cats:["Productivity"],exclude:["ai-prompt-builder","agentic-workflow-generator","prompt-diff","prompt-improver"]},
- {id:"pdf-tools",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Edit, compare, merge and fill PDFs locally in your browser.",cats:["PDF & Tables"],exclude:["table-converter"]},
+ {id:"pdf-tools",label:"PDF Tools",icon:"file",tone:"h-r",blurb:"Edit, compare, merge and flatten PDFs locally in your browser.",cats:["PDF & Tables"],exclude:["table-converter"]},
  {id:"images-design",label:"Images & Design",icon:"image",tone:"h-b",blurb:"Resize, compress and style visuals.",cats:["Images & Design"]},
  {id:"privacy-security",label:"Privacy & Security",icon:"shield",tone:"h-g",blurb:"Redact, check and protect sensitive data.",cats:["Privacy & Safety"]},
  {id:"developer",label:"Developer",icon:"code",tone:"h-t",blurb:"Format, decode and sanitise code and data.",cats:["Developer"]},

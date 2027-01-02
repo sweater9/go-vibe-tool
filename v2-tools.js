@@ -18,7 +18,6 @@ const v2Tools=[
   ["focus-timer","Productivity","Focus Timer","Run custom Pomodoro sessions and review private daily and weekly focus stats."],
   ["writing-studio","Writing & Text","Markdown & Text Studio","Write and preview Markdown, clean text, change case, count words and compare drafts."],
   ["password-studio","Privacy & Safety","Password & Passphrase Studio","Generate customizable passwords or memorable passphrases and check strength locally."],
-  ["pdf-studio","PDF & Tables","Private PDF Tools","Merge, split, rotate or optimize PDFs without uploading sensitive documents."],
   ["signature-studio","Business","Email Signature Builder","Design a polished signature with live preview and copy production-ready HTML."],
   ["qr-studio","Links & Web","QR Studio","Generate QR codes for URLs, text, Wi-Fi and contacts, or read one from an image or camera."],
   ["budget-studio","Money & Calculators","Envelope Budget","Plan a zero-based monthly budget, monitor categories and export your data."]
@@ -37,19 +36,19 @@ function renderDiscoveryShelf(){const box=$("#discoveryShelf");if(!box)return;co
 const categoryAliases={"Writing & Text":["Writing & Text","Text"],"Money & Calculators":["Money & Calculators"],"PDF & Tables":["PDF & Tables"],"Images & Design":["Images & Design"],"Business":["Business"]};
 const growthPages={
 "ai-prompt-builder":"ai-prompt-builder","pii-secret-redactor":"pii-secret-redactor","curl-code-sanitizer":"curl-token-stripper","fact-anchor-checker":"fact-anchor-checker",
-"invoice-studio":"invoice-generator","image-studio":"image-compressor","pdf-studio":"private-pdf-tools","qr-studio":"qr-code-studio","password-studio":"password-generator","writing-studio":"markdown-text-studio","prompt-improver":"prompt-improver"
+"invoice-studio":"invoice-generator","image-studio":"image-compressor","qr-studio":"qr-code-studio","password-studio":"password-generator","writing-studio":"markdown-text-studio","prompt-improver":"prompt-improver"
 };
 const relatedTools={
 "ai-prompt-builder":["prompt-improver","pii-secret-redactor","fact-anchor-checker"],"prompt-improver":["ai-prompt-builder","pii-secret-redactor"],"pii-secret-redactor":["curl-code-sanitizer","ai-prompt-builder"],"curl-code-sanitizer":["pii-secret-redactor","json-formatter"],
 "fact-anchor-checker":["ai-prompt-builder","writing-studio"],"invoice-studio":["budget-studio","percentage-change"],"image-studio":["qr-studio","color-studio"],
-"pdf-studio":["pii-secret-redactor","invoice-studio"],"qr-studio":["url-cleaner","image-studio"],"password-studio":["metadata","pii-secret-redactor"],"writing-studio":["fact-anchor-checker","ai-prompt-builder"]
+"qr-studio":["url-cleaner","image-studio"],"password-studio":["metadata","pii-secret-redactor"],"writing-studio":["fact-anchor-checker","ai-prompt-builder"]
 };
 function relatedToolMarkup(id){const items=(relatedTools[id]||[]).map(x=>tools.find(t=>t[0]===x)).filter(Boolean);if(!items.length)return "";return '<aside class="related-tools no-print" aria-label="Related tools"><span class="eyebrow">NEXT STEP</span><h3>Continue your workflow</h3><div class="actions">'+items.map(t=>'<button class="btn alt" type="button" onclick="openTool(\''+t[0]+'\')">'+esc(t[2])+' →</button>').join("")+'</div></aside>'}
 function shareToolMarkup(id){const slug=growthPages[id];if(!slug)return "";const url='https://govibetool.com/tools/'+slug+'.html';return '<a class="tool-share-link no-print" href="'+url+'" title="Open the shareable page for this tool">Shareable tool page ↗</a>'}
 
 
 /* Catalogue curation: retired tools redirect to their replacement; featured tools lead; quick utilities sort last. */
-const retiredTools={"password":"password-studio","url-inspector":"link-fingerprint","tracking-check":"link-fingerprint","qr-payload":"qr-studio"};
+const retiredTools={"password":"password-studio","url-inspector":"link-fingerprint","tracking-check":"link-fingerprint","qr-payload":"qr-studio","pdf-studio":"pdf-editor"};
 const featuredIds=["prompt-improver","ai-prompt-builder","prompt-diff","pii-secret-redactor","agentic-workflow-generator","curl-code-sanitizer","env-diff","fact-anchor-checker","link-fingerprint","saas-economics","hourly-rate","habit-journal"];
 const utilityIds=new Set(["base64","json-formatter","case-converter","slug","timestamp","word-stats","line-tools","text-cleaner","text-compare","percentage-change","converter-studio","qr-studio","color-studio","utm-builder","signature-studio","table-formatter","writing-studio","keyword-balancer","url-cleaner"]);
 const isListed=t=>t[1]!=="Compliance & AML"&&!retiredTools[t[0]];
@@ -73,7 +72,7 @@ openTool=function(id){
   if(retiredTools[id])id=retiredTools[id];
   if(!v2Ids.has(id)){rememberTool(id);return legacyOpenTool(id)}
   rememberTool(id);const t=v2Tools.find(x=>x[0]===id),w=$("#workspace");
-  stopCamera();w.innerHTML=v2Shell(t,v2Template(id));w.classList.add("active");w.focus({preventScroll:true});w.scrollIntoView({behavior:"auto",block:"start"});if(id==="pdf-studio"){const keepVisible=()=>{if(!w.classList.contains("active")||!w.querySelector("#pdfFiles"))return;const top=w.getBoundingClientRect().top;const minTop=window.innerWidth<=620?155:110;if(top<minTop-4)window.scrollBy({top:top-minTop,behavior:"instant"})};requestAnimationFrame(()=>requestAnimationFrame(keepVisible));window.setTimeout(keepVisible,250)}
+  stopCamera();w.innerHTML=v2Shell(t,v2Template(id));w.classList.add("active");w.focus({preventScroll:true});w.scrollIntoView({behavior:"auto",block:"start"});
   if(id==="pii-secret-redactor")initRedactor();
   if(id==="curl-code-sanitizer")initCurlSanitizer();
   if(id==="fact-anchor-checker")initFactAnchor();
@@ -103,7 +102,6 @@ function v2Template(id){
   if(id==="focus-timer")return timerTemplate();
   if(id==="writing-studio")return writingTemplate();
   if(id==="password-studio")return passwordTemplate();
-  if(id==="pdf-studio")return pdfTemplate();
   if(id==="signature-studio")return signatureTemplate();
   if(id==="qr-studio")return qrTemplate();
   if(id==="ai-prompt-builder")return promptBuilderTemplate();
@@ -170,15 +168,6 @@ function passwordTemplate(){
  '<div id="passphraseControls" class="hidden">'+input("phraseWords","Number of words","5","number",'min="3" max="10"')+input("phraseSeparator","Separator","-")+'<label><input id="phraseNumber" type="checkbox" checked> Add a random number</label></div>'+
  '<div id="strengthControls" class="hidden">'+input("strengthInput","Password to check","","password",'autocomplete="new-password"')+'<p class="note">The password never leaves this browser and is not stored.</p></div>'+
  '<button class="btn" onclick="generatePasswordV2()">Generate / check</button></div><div><div id="passwordOutput" class="result"></div><div class="strength"><i id="strengthBar"></i></div><p id="strengthText" class="note"></p><button class="btn alt" onclick="copyPassword()">Copy</button></div></div>';
-}
-function pdfTemplate(){
- return '<div class="result"><strong>PDF editor</strong><p>Preview, annotate, reorder, rotate and delete pages, then export your edited PDF. Existing merge, split, rotate and optimize tools remain below.</p><a class="btn" href="tools/pdf-editor/" target="_blank" rel="noopener">Open PDF editor ↗</a></div>'+
- '<div class="tabs"><button class="active" onclick="pdfMode(\'merge\',this)">Merge</button><button onclick="pdfMode(\'split\',this)">Split</button><button onclick="pdfMode(\'rotate\',this)">Rotate</button><button onclick="pdfMode(\'optimize\',this)">Optimize</button></div>'+
- '<div class="dropzone" ondragover="event.preventDefault()" ondrop="event.preventDefault();pdfAddFiles(event.dataTransfer.files)"><strong>Select PDF file(s)</strong><p id="pdfHelp">Choose two or more files, or drop them here. Put them in the order you want with the arrows.</p><input aria-label="Choose PDF files" id="pdfFiles" type="file" accept="application/pdf,.pdf" multiple onchange="pdfAddFiles(this.files);this.value=\'\'"></div>'+
- '<ol id="pdfList" class="pdf-list" aria-label="Selected PDF files"></ol>'+
- '<p id="pdfOptimizeNote" class="note hidden">Optimize rebuilds PDF structure locally; file size may not decrease. Images are not recompressed.</p>'+ 
- '<div id="pdfOptions"><div id="splitOption" class="hidden">'+input("pdfRange","Pages to keep","1-2,4")+'<p class="note">Examples: 1-3, or 1,3,5-7, or 5- for page 5 to the end.</p></div><div id="rotateOption" class="hidden">'+select("pdfRotation","Rotate by",[["90","90° clockwise"],["180","180°"],["270","90° counter-clockwise"]])+input("pdfRotatePages","Pages to rotate (leave blank for every page)","")+'</div><div id="stripOption" class="hidden"><label class="note"><input id="pdfStrip" type="checkbox"> Remove title, author and other document info from the result</label></div></div>'+
- '<div class="actions"><button class="btn" onclick="processPDF()">Process PDF locally</button></div><div id="pdfStatus" class="result" role="status" aria-live="polite">No PDF has been read yet.</div><div id="pdfDownloadArea" class="actions"><a id="pdfDownloadLink" class="btn alt" aria-disabled="true" download="processed.pdf">Download processed PDF (process first)</a></div>';
 }
 function signatureTemplate(){
  return '<div class="grid2"><div>'+input("sigName","Name","Naveen Kumar")+input("sigTitle","Role","Vice President")+input("sigCompany","Company","Company name")+input("sigPhone","Phone","+971 ")+input("sigEmail","Email","name@example.com","email")+input("sigWebsite","Website","https://example.com")+input("sigLinkedIn","LinkedIn URL","")+
@@ -334,54 +323,6 @@ function generatePasswordV2(){
 function passwordStrength(v){let pool=0;if(/[a-z]/.test(v))pool+=26;if(/[A-Z]/.test(v))pool+=26;if(/\d/.test(v))pool+=10;if(/[^\w]/.test(v))pool+=28;const entropy=v.length&&pool?Math.log2(pool)*v.length:0;let label="Very weak",color="#bd2b45";if(entropy>=80){label="Strong";color="#0f8a5f"}else if(entropy>=60){label="Good";color="#3d9b62"}else if(entropy>=40){label="Fair";color="#d58a00"}return{percent:Math.min(100,entropy),label,color,detail:Math.round(entropy)+" estimated bits. Avoid reused or personal patterns."}}
 function copyPassword(){const v=$("#passwordOutput").textContent;if(v)navigator.clipboard?.writeText(v)}
 
-/* Client-side PDF workbench */
-let pdfAction="merge",pdfQueue=[];
-const PDF_HELP={merge:"Choose two or more files, or drop them here. Put them in the order you want with the arrows.",split:"Choose one PDF, then type the pages to keep.",rotate:"Choose one PDF. Rotate every page, or only the pages you list.",optimize:"Choose one PDF to rebuild its internal structure. A big size reduction is not guaranteed."};
-function pdfMode(mode,button){pdfClearDownload();pdfAction=mode;button.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));$("#splitOption").classList.toggle("hidden",mode!=="split");$("#pdfOptimizeNote").classList.toggle("hidden",mode!=="optimize");$("#rotateOption").classList.toggle("hidden",mode!=="rotate");$("#stripOption").classList.toggle("hidden",mode!=="rotate"&&mode!=="optimize");$("#pdfFiles").multiple=mode==="merge";$("#pdfHelp").textContent=PDF_HELP[mode];if(mode!=="merge"&&pdfQueue.length>1)pdfQueue=pdfQueue.slice(0,1);pdfRenderList()}
-let pdfResultUrl=null;
-function pdfClearDownload(){
- if(pdfResultUrl){URL.revokeObjectURL(pdfResultUrl);pdfResultUrl=null}
- const area=$("#pdfDownloadArea");if(area)area.classList.remove("hidden");
- const link=$("#pdfDownloadLink");if(link){link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.classList.add("alt");link.textContent="Download processed PDF (process first)"}
-}
-/* Read one PDF with a plain-language error. Returns the loaded document. */
-async function pdfRead(file){
- const core=window.GVTPdfCore;if(!file.size)throw Error(core.friendlyError(Error("empty"),file.name));
- try{return await PDFLib.PDFDocument.load(await file.arrayBuffer())}catch(e){throw Error(core.friendlyError(e,file.name))}
-}
-async function pdfAddFiles(list){
- pdfClearDownload();const status=$("#pdfStatus"),core=window.GVTPdfCore;let added=[...list||[]];if(!added.length)return;
- const skipped=added.filter(f=>!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf");added=added.filter(f=>!skipped.includes(f));
- if(!added.length){status.textContent="Only PDF files can be used here. Skipped: "+skipped.map(f=>f.name).join(", ")+".";return}
- if(pdfAction!=="merge")pdfQueue=[],added=added.slice(0,1);
- try{await loadLocalVendor("pdf")}catch(_){status.textContent="The local PDF component could not load. Please retry.";return}
- status.textContent="Reading "+core.plural(added.length,"file")+"…";
- for(const file of added){const item={file,pages:null,error:null};pdfQueue.push(item);try{item.pages=(await pdfRead(file)).getPageCount()}catch(e){item.error=e.message}}
- pdfRenderList();const bad=pdfQueue.filter(q=>q.error).length;
- status.textContent=(bad?(bad===1?"1 file cannot be used; remove it":bad+" files cannot be used; remove them")+" to continue. ":"")+(skipped.length?"Skipped non-PDF: "+skipped.map(f=>f.name).join(", ")+". ":"")+(bad?"":"Ready. Select Process PDF locally to create a download.")
-}
-function pdfMove(i,d){const j=i+d;if(j<0||j>=pdfQueue.length)return;pdfClearDownload();[pdfQueue[i],pdfQueue[j]]=[pdfQueue[j],pdfQueue[i]];pdfRenderList();const b=$("#pdfList").children[j]?.querySelector('[data-pdf-move="'+d+'"]');if(b&&!b.disabled)b.focus()}
-function pdfRemove(i){pdfClearDownload();pdfQueue.splice(i,1);pdfRenderList();$("#pdfStatus").textContent=pdfQueue.length?"Ready. Select Process PDF locally to create a download.":"No PDF has been read yet."}
-function pdfRenderList(){
- const ol=$("#pdfList");if(!ol)return;const core=window.GVTPdfCore,merge=pdfAction==="merge";
- ol.innerHTML=pdfQueue.map((q,i)=>'<li class="pdf-item'+(q.error?' bad':'')+'"><span class="pdf-name"><strong>'+esc(q.file.name)+'</strong><small>'+(q.error?esc(q.error):core.plural(q.pages,"page")+" · "+core.formatSize(q.file.size))+'</small></span><span class="pdf-btns">'+
-  (merge&&pdfQueue.length>1?'<button type="button" class="btn alt" data-pdf-move="-1" aria-label="Move '+esc(q.file.name)+' up"'+(i===0?' disabled':'')+' onclick="pdfMove('+i+',-1)">↑</button><button type="button" class="btn alt" data-pdf-move="1" aria-label="Move '+esc(q.file.name)+' down"'+(i===pdfQueue.length-1?' disabled':'')+' onclick="pdfMove('+i+',1)">↓</button>':'')+
-  '<button type="button" class="btn alt" aria-label="Remove '+esc(q.file.name)+'" onclick="pdfRemove('+i+')">Remove</button></span></li>').join("")
-}
-async function processPDF(){
- pdfClearDownload();const status=$("#pdfStatus"),core=window.GVTPdfCore;
- if(!pdfQueue.length)return status.textContent=pdfAction==="merge"?"Choose at least two PDFs to merge.":"Choose a PDF first.";
- if(pdfQueue.some(q=>q.error))return status.textContent="Remove the file(s) marked as unreadable, then try again.";
- if(pdfAction==="merge"&&pdfQueue.length<2)return status.textContent="Choose at least two PDFs to merge.";
- try { await loadLocalVendor('pdf'); } catch (_) { status.textContent="The local PDF component could not load. Please retry."; return; }
- status.textContent="Processing locally…";try{const{PDFDocument,PDFName,degrees}=PDFLib,files=pdfQueue.map(q=>q.file);let out,suffix;
-  if(pdfAction==="merge"){out=await PDFDocument.create();for(const file of files){const source=await pdfRead(file);const pages=await out.copyPages(source,source.getPageIndices());pages.forEach(p=>out.addPage(p))}suffix="merged"}
-  else{const source=await pdfRead(files[0]),count=source.getPageCount();if(pdfAction==="split"){out=await PDFDocument.create();const indices=core.parsePageRanges($("#pdfRange").value,count),pages=await out.copyPages(source,indices);pages.forEach(p=>out.addPage(p));suffix="pages"}else if(pdfAction==="rotate"){const chosen=new Set(core.parsePageRanges($("#pdfRotatePages").value,count,true)),by=+$("#pdfRotation").value||90;source.getPages().forEach((p,i)=>{if(chosen.has(i))p.setRotation(degrees((p.getRotation().angle+by)%360))});out=source;suffix="rotated"}else{out=source;suffix="optimized"}
-   if(out===source&&$("#pdfStrip").checked){out.setTitle("");out.setAuthor("");out.setSubject("");out.setKeywords([]);out.setCreator("");out.setProducer("");out.catalog.delete(PDFName.of("Metadata"));const info=out.context.lookup(out.context.trailerInfo.Info);if(info&&info.keys)for(const k of [...info.keys()])info.delete(k)}}
-  const bytes=await out.save({useObjectStreams:true,addDefaultPage:false}),name=core.outputName(files[0].name,suffix);pdfResultUrl=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));const link=$("#pdfDownloadLink");link.href=pdfResultUrl;link.download=name;link.removeAttribute("aria-disabled");link.classList.remove("alt");link.textContent="Download "+name+" ↓";$("#pdfDownloadArea").classList.remove("hidden");const original=files.reduce((n,f)=>n+f.size,0);status.textContent="Ready to download · "+core.plural(out.getPageCount(),"page")+" · "+core.formatSize(bytes.length)+(pdfAction==="optimize"?" · "+core.sizeChangeText(original,bytes.length):"");
- }catch(e){status.textContent="Could not process this PDF: "+(e.message||"The file may be damaged.")}
-}
-
 /* Email signature builder */
 function safeHref(value,type="url"){const v=String(value||"").trim();if(type==="email")return"mailto:"+v;if(type==="phone")return"tel:"+v.replace(/[^+\d]/g,"");try{const u=new URL(v);return/^https?:$/.test(u.protocol)?u.href:"#"}catch{return"#"}}
 function signatureHTML(){
@@ -426,7 +367,7 @@ function resetBudget(){if(!confirm("Clear the saved budget for this month?"))ret
 const legacyCloseTool=closeTool;
 closeTool=function(){stopCamera();clearInterval(timerTick);if(timerState)timerState.running=false;legacyCloseTool()};
 const legacyRouteIntent=routeIntent;
-routeIntent=function(){const q=$("#intent").value.toLowerCase().trim(),rules=[["invoice-studio",/invoice|receipt|bill a client/],["image-studio",/image|photo|resize|compress|convert.*(png|jpg|webp)|favicon/],["color-studio",/gradient|palette|color/],["converter-studio",/convert|cooking|currency|temperature|length|weight/],["habit-journal",/habit|streak|journal|mood/],["focus-timer",/pomodoro|focus|timer/],["writing-studio",/markdown|word count|clean text|compare draft/],["password-studio",/password|passphrase|strength/],["pdf-studio",/pdf|merge|split|rotate/],["signature-studio",/email signature|signature/],["qr-studio",/qr|wifi code/],["budget-studio",/budget|envelope|spending/]];const hit=rules.find(x=>x[1].test(q));if(hit){const note=$("#intentResults");if(note)note.textContent="Opening the best matching tool…";openTool(hit[0])}else legacyRouteIntent()};
+routeIntent=function(){const q=$("#intent").value.toLowerCase().trim(),rules=[["invoice-studio",/invoice|receipt|bill a client/],["image-studio",/image|photo|resize|compress|convert.*(png|jpg|webp)|favicon/],["color-studio",/gradient|palette|color/],["converter-studio",/convert|cooking|currency|temperature|length|weight/],["habit-journal",/habit|streak|journal|mood/],["focus-timer",/pomodoro|focus|timer/],["writing-studio",/markdown|word count|clean text|compare draft/],["password-studio",/password|passphrase|strength/],["pdf-editor",/pdf|merge|split|rotate/],["signature-studio",/email signature|signature/],["qr-studio",/qr|wifi code/],["budget-studio",/budget|envelope|spending/]];const hit=rules.find(x=>x[1].test(q));if(hit){const note=$("#intentResults");if(note)note.textContent="Opening the best matching tool…";openTool(hit[0])}else legacyRouteIntent()};
 document.querySelectorAll(".category-chips button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".category-chips button").forEach(x=>x.classList.toggle("active",x===b));$("#categoryFilter").value=b.dataset.category;renderCatalog()}));
 $("#categoryFilter")?.addEventListener("change",()=>document.querySelectorAll(".category-chips button").forEach(b=>b.classList.toggle("active",b.dataset.category===$("#categoryFilter").value)));
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();location.hash="tools";$("#toolSearch")?.focus()}});

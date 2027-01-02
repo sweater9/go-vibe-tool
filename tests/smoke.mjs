@@ -10,7 +10,7 @@ const expectedTools = [
   "ai-prompt-builder", "pii-secret-redactor", "curl-code-sanitizer", "fact-anchor-checker",
   "invoice-studio", "image-studio", "color-studio", "converter-studio",
   "habit-journal", "focus-timer", "writing-studio", "password-studio",
-  "pdf-studio", "signature-studio", "qr-studio", "budget-studio"
+  "signature-studio", "qr-studio", "budget-studio"
 ];
 const requiredFiles = [
   "index.html", "tools.js", "v2-tools.js", "v2.css", "manifest.webmanifest",
@@ -19,7 +19,7 @@ const requiredFiles = [
 ];
 
 const growthPages = [
-  "tools/ai-prompt-builder.html","tools/prompt-improver.html","tools/pii-secret-redactor.html","tools/private-pdf-tools.html","tools/invoice-generator.html","tools/image-compressor.html",
+  "tools/ai-prompt-builder.html","tools/prompt-improver.html","tools/pii-secret-redactor.html","tools/invoice-generator.html","tools/image-compressor.html",
   "tools/curl-token-stripper.html","tools/fact-anchor-checker.html","tools/qr-code-studio.html","tools/password-generator.html","tools/markdown-text-studio.html"
 ];
 const v21Expected=["agentic-workflow-generator","link-fingerprint","oauth-jwt-decoder","cookie-impact-estimator","sql-mock-builder","env-diff","table-formatter","cron-humanizer","prompt-diff","keyword-balancer","email-preview","hourly-rate","saas-economics","expense-splitter"];
@@ -34,7 +34,7 @@ for (const file of growthPages) {
   if (!sitemap.includes(`https://govibetool.com/${file}`)) failures.push(`Sitemap missing: ${file}`);
 }
 if (!readFileSync("robots.txt","utf8").includes("https://govibetool.com/sitemap.xml")) failures.push("robots.txt sitemap directive missing");
-for (const file of ["tools/ai-prompt-builder.html","tools/prompt-improver.html","tools/pii-secret-redactor.html","tools/private-pdf-tools.html","tools/invoice-generator.html","tools/image-compressor.html","tools/curl-token-stripper.html","tools/fact-anchor-checker.html","tools/qr-code-studio.html","tools/password-generator.html","tools/markdown-text-studio.html"]) {
+for (const file of ["tools/ai-prompt-builder.html","tools/prompt-improver.html","tools/pii-secret-redactor.html","tools/invoice-generator.html","tools/image-compressor.html","tools/curl-token-stripper.html","tools/fact-anchor-checker.html","tools/qr-code-studio.html","tools/password-generator.html","tools/markdown-text-studio.html"]) {
   const page = readFileSync(file,"utf8");
   for (const marker of ["WHAT IT DOES","HOW TO USE IT","GOOD TO KNOW","RELATED TOOLS"]) if (!page.includes(marker)) failures.push(`Growth V2 content missing: ${file} / ${marker}`);
   if (!page.includes("Use ") || !page.includes("Continue the workflow.")) failures.push(`Growth V2 CTA missing: ${file}`);
@@ -64,7 +64,7 @@ for (const asset of ["index.html", "v2.css", "tools.js", "v2-tools.js", "v21-too
 if (!html.includes("GoVibeTool") || html.includes("GoVibeTool.com") || !html.includes("Private tools.") || html.includes("release candidate")) failures.push("current GoVibeTool product identity is missing or stale");
 if (!html.includes("Your Data.<br>Your Browser.<br><em>Your Control.</em>") || !html.includes("most tools also work without a connection, and no account is required.")) failures.push("privacy-first homepage hero is missing or changed");
 if (!html.includes("ca-pub-6129942955275199")) failures.push("AdSense publisher script is missing");
-if (!v2.includes('href="tools/pdf-editor/"') || v2.includes('tools/pdf-studio/')) failures.push("Private PDF Tools must link to the current PDF Editor (tools/pdf-editor/)");
+if (existsSync("tools/private-pdf-tools.html") || v2.includes('["pdf-studio"') || !v2.includes('"pdf-studio":"pdf-editor"') || !/^\/tools\/private-pdf-tools\.html \/tools\/pdf-editor\/ 301$/m.test(readFileSync("_redirects", "utf8"))) failures.push("Private PDF Tools is retired: its id and page must lead to the PDF Editor");
 if (!/<a class="tr tr-play"[^>]*>[\s\S]*?Free games at GoVibeArcade[\s\S]*?<\/a>/.test(html)) failures.push("homepage Play tile must point players to GoVibeArcade");
 if ((html.match(/<a class="mx" href="https:\/\/govibemix\.com\/[a-z-]+\.html"/g) || []).length !== 6) failures.push("homepage Music & Audio row must list six GoVibeMix tools");
 { const privacy = readFileSync("privacy.html", "utf8"); if (!/Cloudflare Web Analytics/.test(privacy)) failures.push("privacy page must disclose Cloudflare Web Analytics"); }
@@ -86,7 +86,7 @@ for (const file of ["assets/product-hunt-thumbnail.svg","docs/PRODUCT-HUNT-ASSET
 const launchThumb = readFileSync("assets/product-hunt-thumbnail.svg","utf8");
 if (!launchThumb.includes('width="240"') || !launchThumb.includes('height="240"') || !launchThumb.includes("GoVibeTool")) failures.push("Product Hunt thumbnail source is invalid");
 const launchGuide = readFileSync("docs/PRODUCT-HUNT-ASSET-CAPTURE.md","utf8");
-for (const phrase of ["Homepage discovery","AI Prompt Builder","PII & Secret Redactor","Private PDF Tools","Image Studio","Return workflow","Demo recording"]) if (!launchGuide.includes(phrase)) failures.push(`Launch capture guide missing: ${phrase}`);
+for (const phrase of ["Homepage discovery","AI Prompt Builder","PII & Secret Redactor","Image Studio","Return workflow","Demo recording"]) if (!launchGuide.includes(phrase)) failures.push(`Launch capture guide missing: ${phrase}`);
 
 if (v2.includes('document.\\naddEventListener') || v2.includes('document.\\\\naddEventListener')) failures.push("Literal escaped newline disabled the runtime count refresh");
 

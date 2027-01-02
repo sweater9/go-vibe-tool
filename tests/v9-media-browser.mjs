@@ -429,6 +429,8 @@ try {
       await upload("test.pdf", "application/pdf", pdfBytes);
       await page.click("#loadPdf");
       await page.waitForSelector("#preview canvas");
+      assert.equal(await page.isVisible("#sigOptions"), false, "signature is optional and off by default");
+      await page.check("#addSig");
       await page.fill("#sigName", "Local Signer");
       await page.click("#typeSignature");
       await page.click("#previewPdf");
@@ -676,7 +678,6 @@ try {
       await upload("offline.pdf", "application/pdf", pdfBytes);
       await page.click("#loadPdf");
       await page.waitForSelector("#preview canvas");
-      await page.uncheck("#addSig");
       await page.click("#exportPdf");
       await page.waitForSelector("#downloads a");
       assert.equal(

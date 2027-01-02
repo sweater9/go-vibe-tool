@@ -75,10 +75,10 @@ try{
    assert.equal(await cp.locator('.cat-tile[data-cat="pdf-tools"]').getAttribute('href'),'category/pdf-tools/');
    await cp.locator('.cat-tile[data-cat="pdf-tools"]').click();await cp.waitForSelector('#categoryTools .toolcard');
    assert.equal(await cp.locator('#categoryView h1').innerText(),'PDF Tools');
-   assert.match(await cp.locator('#categoryView .cv-title p').innerText(),/Edit, compare, merge and fill PDFs locally in your browser\./);
-   assert.deepEqual((await cp.locator('#categoryTools .toolcard').evaluateAll(e=>e.map(x=>x.dataset.tool))).sort(),['pdf-compare','pdf-editor','pdf-signer','pdf-studio']);
+   assert.match(await cp.locator('#categoryView .cv-title p').innerText(),/Edit, compare, merge and flatten PDFs locally in your browser\./);
+   assert.deepEqual((await cp.locator('#categoryTools .toolcard').evaluateAll(e=>e.map(x=>x.dataset.tool))).sort(),['pdf-compare','pdf-editor','pdf-signer']);
    assert.ok(!/Files & PDF/.test(await cp.locator('body').innerText()));
-   assert.equal(await cp.locator('#categoryTools .toolcard').filter({hasText:'Private PDF Tools'}).count(),1);
+   assert.equal(await cp.locator('#categoryTools .toolcard').filter({hasText:'PDF Flattener'}).count(),1);
    assert.equal(await cp.locator('#categoryTools .toolcard').filter({hasText:'Markdown Table ↔ Spreadsheet Formatter'}).count(),0);
    await home()});
   await check(`${width} Prompt Improver only under AI & Prompts`,async()=>{await home();

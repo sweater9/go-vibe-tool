@@ -80,13 +80,13 @@
       "topics": []
     },
     {
-      "id": "pdf-studio",
-      "name": "Private PDF Tools",
-      "catalogueName": "Private PDF Tools",
-      "url": "index.html?tool=pdf-studio",
-      "reason": "Use it to merge, split, rotate or shrink a PDF in your browser, so the file is never uploaded. It does not edit the text inside a PDF.",
-      "phrases": ["merge pdf", "merge pdfs", "combine pdf", "combine pdfs", "split pdf", "split a pdf", "rotate pdf", "compress pdf", "reduce pdf size"],
-      "intents": [[["merge", "combine", "split", "rotate", "compress", "reduce", "shrink", "optimize", "optimise", "join", "minimize"], ["pdf"]]],
+      "id": "pdf-editor",
+      "name": "PDF Editor",
+      "catalogueName": "PDF Editor",
+      "url": "index.html?tool=pdf-editor",
+      "reason": "Use it to merge, split, rotate, sign or mark up a PDF in your browser, so the file is never uploaded.",
+      "phrases": ["merge pdf", "merge pdfs", "combine pdf", "combine pdfs", "split pdf", "split a pdf", "rotate pdf", "edit pdf", "edit a pdf", "sign a pdf"],
+      "intents": [[["merge", "combine", "split", "rotate", "join", "edit", "sign"], ["pdf"]]],
       "topics": []
     },
     {

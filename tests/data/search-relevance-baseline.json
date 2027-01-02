@@ -1,15 +1,15 @@
 {
  "version": 1,
  "engine": "knowledge/search-core.mjs, unmodified, over the committed search-index.json and search-lexicon.json",
- "queries": 303,
+ "queries": 302,
  "summary": {
-  "total": 303,
+  "total": 302,
   "pass": 221,
-  "passRate": 72.9,
+  "passRate": 73.2,
   "confidentAccuracy": 80,
   "confidentTotal": 225,
-  "weakCorrect": 92.1,
-  "weakTotal": 38,
+  "weakCorrect": 91.9,
+  "weakTotal": 37,
   "wrongConfident": 12,
   "wrongConfidentQueries": [
    "build rag with python",
@@ -25,8 +25,8 @@
    "embedding a youtube video in my website",
    "benchmarks vs task evals"
   ],
-  "toolRecall": 20,
-  "toolCases": 25,
+  "toolRecall": 20.8,
+  "toolCases": 24,
   "toolFalsePositives": 0,
   "mrr": 0.861
  },
@@ -1582,7 +1582,7 @@
    "solid": false,
    "tools": [],
    "failures": [
-    "missing tool: pdf-studio"
+    "missing tool: pdf-editor"
    ]
   },
   "split a pdf into separate pages": {
@@ -1591,16 +1591,7 @@
    "solid": false,
    "tools": [],
    "failures": [
-    "missing tool: pdf-studio"
-   ]
-  },
-  "reduce the file size of a pdf": {
-   "pass": false,
-   "answer": null,
-   "solid": false,
-   "tools": [],
-   "failures": [
-    "missing tool: pdf-studio"
+    "missing tool: pdf-editor"
    ]
   },
   "rotate pages in a pdf": {
@@ -1609,7 +1600,7 @@
    "solid": false,
    "tools": [],
    "failures": [
-    "missing tool: pdf-studio"
+    "missing tool: pdf-editor"
    ]
   },
   "decode a base64 string": {

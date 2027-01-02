@@ -14,12 +14,15 @@ test('PDF Editor is a self-contained build: same-origin only, strict CSP, worker
  assert.ok(assetFiles.some(f=>/^pdf\.worker\.min-.*\.mjs$/.test(f)),'PDF.js worker is bundled locally');
  assert.match(js,/pdf\.worker\.min-[\w-]+\.mjs/,'the bundle points at the local worker');
 });
+test('PDF Editor offers no Redact tool or redaction claim while export only covers content',()=>{
+ assert.doesNotMatch(html,/redact/i); assert.doesNotMatch(js,/\{id:"redact",label:/); assert.doesNotMatch(js,/"redactions,/);
+});
 test('PDF Editor exposes the workspace shell: open, export, thumbnails, signatures and page tools',()=>{
  for(const id of ['btn-open','btn-export','btn-merge','btn-split','thumb-list','pdf-canvas','signature-dialog','split-dialog','file-open','file-merge']) assert.match(html,new RegExp('id="'+id+'"'),id);
  assert.match(html,/aria-live="polite"/);
 });
-test('PDF Editor discovery adds one tile next to Private PDF Tools and opens its own page',()=>{
- assert.match(register,/"pdf-editor", "PDF & Tables", "PDF Editor"/); assert.match(register,/tools\/pdf-editor\//); assert.match(register,/findIndex\(\(t\) => t\[0\] === "pdf-studio"\)/);
+test('PDF Editor discovery adds one tile, opens its own page and takes over the retired Private PDF Tools id',()=>{
+ assert.match(register,/"pdf-editor", "PDF & Tables", "PDF Editor"/); assert.match(register,/tools\/pdf-editor\//); assert.match(register,/id !== "pdf-studio"/);
  assert.doesNotMatch(register,/innerHTML|iframe/);
  const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  assert.match(index,/tools\/pdf-editor\/register\.js/); assert.match(sw,/\.\/tools\/pdf-editor\/register\.js/);
@@ -42,15 +45,4 @@ test('Arcade game launch actions use the primary theme colour',()=>{
  const arcade=fs.readFileSync(new URL('../play/vibe-arcade/index.html',import.meta.url),'utf8');
  assert.match(arcade,/\.gcard > \.btn, \.list \[data-act="level"\]/);
  assert.match(arcade,/background: var\(--thread\); color: var\(--on-thread\)/);
-});
-
-test('Existing Private PDF Tools exposes a reliable download state',()=>{
- const legacy=fs.readFileSync(new URL('../v2-tools.js',import.meta.url),'utf8');
- assert.match(legacy,/id="pdfDownloadArea" class="actions"/);
- assert.match(legacy,/id="pdfDownloadLink" class="btn alt" aria-disabled="true"/);
- assert.match(legacy,/onchange="pdfAddFiles\(this\.files\)/); assert.match(legacy,/async function pdfAddFiles[\s\S]{0,80}pdfClearDownload\(\)/); // choosing files clears any old download
- assert.match(legacy,/link\.removeAttribute\("aria-disabled"\)/);
- assert.match(legacy,/link\.href=pdfResultUrl/);
- assert.match(legacy,/link\.download=name/);
- assert.match(legacy,/URL\.revokeObjectURL\(pdfResultUrl\)/);
 });
