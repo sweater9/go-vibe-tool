@@ -277,7 +277,7 @@ function linkTools(){
  };
  openTool.__gvtLinked=true;
  if(prevClose){closeTool=function(){const r=prevClose.apply(this,arguments);currentTool=null;if(!syncingTool&&toolParam())setToolParam(null,false);return r}}
- syncToolFromURL();
+ /* A ?tool=<id> address on first load is opened by the small script at the end of the page; opening it here too would run the tool twice. */
 }
 function syncToolFromURL(){
  const id=toolParam(),w=$("#workspace");if(!w)return;

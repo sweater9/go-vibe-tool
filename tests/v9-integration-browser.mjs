@@ -98,7 +98,7 @@ try {
     const SLUG = { "Developer": "developer", "Privacy & Safety": "privacy-security", "Privacy & Security": "privacy-security", "Links & Web": "links-web", "Images & Design": "images-design", "PDF & Tables": "pdf-tools", "Writing & Text": "writing-text" };
     const cat = await page.evaluate((ALL) => Object.fromEntries(tools.filter((t) => ALL.includes(t[0])).map((t) => [t[0], t[1]])), ALL);
     for (const id of ALL) {
-      const slug = SLUG[cat[id]];
+      const slug = id === "offline-ocr" ? "images-design" : SLUG[cat[id]]; /* OCR is listed with the image tools since Jan 2027 */
       assert.ok(slug, "category slug for " + cat[id]);
       await page.goto(base + "?category=" + slug);
       assert.equal(await page.locator(`#categoryTools [data-open="${id}"]`).count(), 1, `${id} in ${cat[id]}`);
