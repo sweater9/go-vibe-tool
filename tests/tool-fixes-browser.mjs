@@ -27,14 +27,18 @@ page.on('pageerror', (e) => errors.push(e.message));
 let n = 0;
 async function check(name, fn) { try { await fn(); n++; console.log('PASS ' + name); } catch (e) { errors.push(`${name}: ${e.message}`); console.log('FAIL ' + name + ' — ' + e.message); } }
 
-await check('Decision Matrix scores comma-separated criteria without crashing', async () => {
+await check('Decision Matrix ranks the default options live, and takes a third option', async () => {
   await page.goto(`${base}/?tool=decision-matrix`, { waitUntil: 'domcontentloaded' });
-  await page.locator('#v').waitFor();
-  await page.locator('#workspace button.btn', { hasText: /calculate|score|compare|run/i }).first().click();
-  const out = await page.locator('#out .result').innerText();
-  assert.match(out, /Option A: 8\.00/);
-  assert.match(out, /Option B: 6\.63/);
+  await page.locator('#dmTable input.dm-s').first().waitFor();
+  let out = await page.locator('#out .result').innerText();
+  assert.match(out, /Best fit: Option A/);
+  assert.match(out, /8\.00 \/ 10/);
+  assert.match(out, /6\.63 \/ 10/);
   assert.match(out, /Criteria used: 2/);
+  await page.click('#dmAddOpt');
+  for (const r of [0, 1]) await page.fill(`.dm-s[data-r="${r}"][data-o="2"]`, '10');
+  out = await page.locator('#out .result').innerText();
+  assert.match(out, /Best fit: Option C/);
 });
 await check('form controls in tools.js are labelled', async () => {
   for (const id of ['json-formatter', 'case-converter', 'text-compare', 'decision-matrix']) {

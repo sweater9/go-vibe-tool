@@ -118,9 +118,9 @@ function loadJSON(key,fallback){try{return JSON.parse(localStorage.getItem("it.v
 
 function invoiceTemplate(){
  return '<div class="tabs no-print"><button class="active" data-doc="invoice" onclick="setDocType(\'invoice\',this)">Invoice</button><button data-doc="receipt" onclick="setDocType(\'receipt\',this)">Receipt</button></div><div class="grid2"><div class="no-print">'+
- input("invFrom","Your business","Acme Studio")+input("invEmail","Business email","hello@example.com","email")+input("invClient","Bill to","Client name")+input("invNumber","Document number","INV-001")+
+ input("invFrom","Your business","Acme Studio")+input("invEmail","Business email","hello@example.com","email")+'<div class="field"><label for="invAddress">Business address (optional)</label><textarea id="invAddress" rows="2"></textarea></div>'+input("invTaxId","Your tax registration number (optional, for example a UAE TRN or VAT number)","")+input("invClient","Bill to","Client name")+'<div class="field"><label for="invClientAddress">Client address (optional)</label><textarea id="invClientAddress" rows="2"></textarea></div>'+input("invClientTaxId","Client tax registration number (optional)","")+input("invNumber","Document number","INV-001")+
  '<div class="grid2">'+input("invDate","Issue date",todayISO(),"date")+input("invDue","Due date",new Date(Date.now()+14*864e5).toISOString().slice(0,10),"date")+'</div>'+
- '<div class="grid2">'+select("invCurrency","Currency",[["AED","AED — د.إ"],["USD","USD — $"],["EUR","EUR — €"],["GBP","GBP — £"],["INR","INR — ₹"]])+input("invTax","Tax %","5","number",'min="0" step="0.01"')+'</div>'+
+ '<div class="grid2">'+select("invCurrency","Currency",[["AED","AED — د.إ"],["USD","USD — $"],["EUR","EUR — €"],["GBP","GBP — £"],["INR","INR — ₹"],["SAR","SAR — ﷼"],["QAR","QAR — ر.ق"],["OMR","OMR — ر.ع."],["BHD","BHD — .د.ب"],["KWD","KWD — د.ك"],["CAD","CAD — $"],["AUD","AUD — $"],["SGD","SGD — $"]])+input("invTax","Tax %","5","number",'min="0" step="0.01"')+'</div>'+'<div class="grid2">'+input("invTaxLabel","Tax name","VAT")+input("invDiscount","Discount %","0","number",'min="0" max="100" step="0.01"')+'</div>'+
  '<div class="field"><label for="invLogo">Logo (optional)</label><input id="invLogo" type="file" accept="image/*"></div><div id="invoiceItems"></div><button class="btn alt small" type="button" onclick="addInvoiceItem()">+ Add line item</button>'+
  '<div class="field"><label for="invNotes">Notes / payment terms</label><textarea id="invNotes" rows="3">Thank you for your business.</textarea></div>'+
  '<div class="actions"><button class="btn" type="button" onclick="printInvoice()">Print / Save PDF</button><button class="btn alt" type="button" onclick="exportInvoiceHTML()">Export HTML</button><button class="btn alt" type="button" onclick="saveInvoiceDraft()">Save draft</button></div></div>'+
@@ -144,7 +144,7 @@ function colorTemplate(){
 }
 function converterTemplate(){
  const units=[["length","Length"],["weight","Weight"],["volume","Volume"],["temperature","Temperature"],["cooking","Cooking"],["currency","Currency"]];
- return '<div class="grid2"><div>'+select("convertCategory","Category",units)+input("convertValue","Value","1","number",'step="any"')+select("convertFrom","From",[])+select("convertTo","To",[])+'<button class="btn" onclick="runConversion()">Convert</button></div><div><div id="conversionResult" class="result">Choose a category and enter a value.</div><p id="rateNote" class="note"></p></div></div>';
+ return '<div class="grid2"><div>'+select("convertCategory","Category",units)+input("convertValue","Value","1","number",'step="any"')+select("convertFrom","From",[])+'<button class="btn alt" type="button" id="convertSwap" onclick="swapConversion()" aria-label="Swap From and To">⇅ Swap</button>'+select("convertTo","To",[])+'</div><div><div id="conversionResult" class="result" aria-live="polite">Choose a category and enter a value.</div><p id="rateNote" class="note"></p></div></div>';
 }
 function habitTemplate(){
  return '<div class="grid2"><div>'+input("habitName","Habit name","Daily focus")+input("habitDate","Date",todayISO(),"date")+
@@ -200,7 +200,7 @@ function initInvoice(){
   const draft=loadJSON("invoice-draft",null);
   $("#invoiceItems").innerHTML="";
   (draft?.items||[{description:"Professional services",qty:1,price:500}]).forEach(addInvoiceItem);
-  if(draft){["invFrom","invEmail","invClient","invNumber","invDate","invDue","invCurrency","invTax","invNotes"].forEach(id=>{if(draft[id]!=null&&$("#"+id))$("#"+id).value=draft[id]});invoiceLogo=draft.logo||"";documentType=draft.type||"invoice"}
+  if(draft){["invFrom","invEmail","invAddress","invTaxId","invClient","invClientAddress","invClientTaxId","invNumber","invDate","invDue","invCurrency","invTax","invTaxLabel","invDiscount","invNotes"].forEach(id=>{if(draft[id]!=null&&$("#"+id))$("#"+id).value=draft[id]});invoiceLogo=draft.logo||"";documentType=draft.type||"invoice"}
   $("#workspace").addEventListener("input",e=>{if(e.target.closest("#workspace"))updateInvoice()});
   $("#invLogo").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;invoiceLogo=await fileToDataURL(f);updateInvoice()});
   updateInvoice();
@@ -210,14 +210,14 @@ function addInvoiceItem(item={description:"",qty:1,price:0}){
   $("#invoiceItems").appendChild(row);updateInvoice();
 }
 function setDocType(type,button){documentType=type;button.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===button));updateInvoice()}
-function currencySymbol(c){return({AED:"AED ",USD:"$",EUR:"€",GBP:"£",INR:"₹"})[c]||c+" "}
+function currencySymbol(c){return({AED:"AED ",USD:"$",EUR:"€",GBP:"£",INR:"₹",CAD:"CA$",AUD:"A$",SGD:"S$"})[c]||c+" "}
 function invoiceData(){
  const items=[...document.querySelectorAll(".item-row")].map(r=>({description:r.querySelector(".item-desc").value,qty:+r.querySelector(".item-qty").value||0,price:+r.querySelector(".item-price").value||0}));
- const data={items,logo:invoiceLogo,type:documentType};["invFrom","invEmail","invClient","invNumber","invDate","invDue","invCurrency","invTax","invNotes"].forEach(id=>data[id]=$("#"+id)?.value||"");return data;
+ const data={items,logo:invoiceLogo,type:documentType};["invFrom","invEmail","invAddress","invTaxId","invClient","invClientAddress","invClientTaxId","invNumber","invDate","invDue","invCurrency","invTax","invTaxLabel","invDiscount","invNotes"].forEach(id=>data[id]=$("#"+id)?.value||"");return data;
 }
 function updateInvoice(){
- if(!$("#invoicePreview"))return;const d=invoiceData(),sym=currencySymbol(d.invCurrency),sub=d.items.reduce((n,x)=>n+x.qty*x.price,0),tax=sub*(+d.invTax||0)/100,total=sub+tax;
- $("#invoicePreview").innerHTML='<div class="invoice-top"><div>'+(d.logo?'<img class="invoice-logo" src="'+d.logo+'" alt="Business logo">':'<h2>'+esc(d.invFrom||"Your business")+'</h2>')+'<p>'+esc(d.invEmail)+'</p></div><div style="text-align:right"><h1 style="text-transform:uppercase">'+esc(d.type)+'</h1><b>'+esc(d.invNumber)+'</b><br><small>Issued '+esc(d.invDate)+(d.type==="invoice"?" · Due "+esc(d.invDue):"")+'</small></div></div><div style="margin-top:34px"><small>'+(d.type==="invoice"?"BILL TO":"RECEIVED FROM")+'</small><h3 style="margin:3px 0">'+esc(d.invClient||"Client")+'</h3></div><table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+d.items.map(x=>'<tr><td>'+esc(x.description||"Item")+'</td><td>'+x.qty+'</td><td>'+sym+x.price.toFixed(2)+'</td><td>'+sym+(x.qty*x.price).toFixed(2)+'</td></tr>').join("")+'</tbody></table><div class="invoice-total"><div><span>Subtotal</span><b>'+sym+sub.toFixed(2)+'</b></div><div><span>Tax ('+(+d.invTax||0)+'%)</span><b>'+sym+tax.toFixed(2)+'</b></div><div class="grand"><span>Total</span><span>'+sym+total.toFixed(2)+'</span></div></div><p style="margin-top:45px;white-space:pre-wrap">'+esc(d.invNotes)+'</p>';
+ if(!$("#invoicePreview"))return;const d=invoiceData(),sym=currencySymbol(d.invCurrency),sub=d.items.reduce((n,x)=>n+x.qty*x.price,0),disc=Math.min(100,Math.max(0,+d.invDiscount||0)),discAmt=sub*disc/100,taxable=sub-discAmt,tax=taxable*(+d.invTax||0)/100,total=taxable+tax,taxName=esc(d.invTaxLabel||"Tax"),ml=x=>esc(x).replace(/\n/g,"<br>");
+ $("#invoicePreview").innerHTML='<div class="invoice-top"><div>'+(d.logo?'<img class="invoice-logo" src="'+d.logo+'" alt="Business logo">':'<h2>'+esc(d.invFrom||"Your business")+'</h2>')+(d.logo&&d.invFrom?'<p><b>'+esc(d.invFrom)+'</b></p>':'')+'<p>'+esc(d.invEmail)+(d.invAddress?'<br>'+ml(d.invAddress):'')+(d.invTaxId?'<br>'+taxName+' registration: '+esc(d.invTaxId):'')+'</p></div><div style="text-align:right"><h1 style="text-transform:uppercase">'+esc(d.type)+'</h1><b>'+esc(d.invNumber)+'</b><br><small>Issued '+esc(d.invDate)+(d.type==="invoice"?" · Due "+esc(d.invDue):"")+'</small></div></div><div style="margin-top:34px"><small>'+(d.type==="invoice"?"BILL TO":"RECEIVED FROM")+'</small><h3 style="margin:3px 0">'+esc(d.invClient||"Client")+'</h3>'+(d.invClientAddress?'<p style="margin:2px 0">'+ml(d.invClientAddress)+'</p>':'')+(d.invClientTaxId?'<p style="margin:2px 0">'+taxName+' registration: '+esc(d.invClientTaxId)+'</p>':'')+'</div><table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+d.items.map(x=>'<tr><td>'+esc(x.description||"Item")+'</td><td>'+x.qty+'</td><td>'+sym+x.price.toFixed(2)+'</td><td>'+sym+(x.qty*x.price).toFixed(2)+'</td></tr>').join("")+'</tbody></table><div class="invoice-total"><div><span>Subtotal</span><b>'+sym+sub.toFixed(2)+'</b></div>'+(disc?'<div><span>Discount ('+disc+'%)</span><b>−'+sym+discAmt.toFixed(2)+'</b></div>':'')+'<div><span>'+taxName+' ('+(+d.invTax||0)+'%)</span><b>'+sym+tax.toFixed(2)+'</b></div><div class="grand"><span>Total</span><span>'+sym+total.toFixed(2)+'</span></div></div><p style="margin-top:45px;white-space:pre-wrap">'+esc(d.invNotes)+'</p>';
 }
 function saveInvoiceDraft(){saveJSON("invoice-draft",invoiceData());result("Draft saved only in this browser.")}
 function printInvoice(){updateInvoice();window.print()}
@@ -262,17 +262,20 @@ async function generatePalette(){
  const colors=[mixColor(base,"#ffffff",.75),mixColor(base,"#ffffff",.4),base,mixColor(base,"#000000",.28),mixColor(base,"#000000",.55)];$("#paletteSwatches").innerHTML=colors.map(c=>'<button class="swatch" onclick="navigator.clipboard?.writeText(\''+c+'\')"><i style="background:'+c+'"></i><small>'+c+'</small></button>').join("");
 }
 
-/* Unit, cooking and offline currency converter */
+/* Unit, cooking and offline currency converter.
+   CONVERTER_RATES_DATE is checked by tests/converter-rates-age.mjs (npm run test:rates-age): refresh the euro rates when it fails. */
+const CONVERTER_RATES_DATE="2026-12-31";
 const converterUnits={
  length:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,yd:.9144,ft:.3048,inch:.0254},
  weight:{kg:1,g:.001,mg:.000001,lb:.45359237,oz:.0283495231},
  volume:{L:1,mL:.001,"US cup":.236588,"US tbsp":.0147868,"US tsp":.00492892,"US fl oz":.0295735,"UK pint":.568261},
  cooking:{mL:1,"metric cup":250,"US cup":236.588,tbsp:15,tsp:5,"fl oz":29.5735},
- currency:{AED:.272294,USD:1,EUR:1.149,GBP:1.33947,INR:.010436,SAR:.266667,QAR:.274725,OMR:2.60078}
+ currency:{AED:.272294,USD:1,EUR:1.0585,GBP:1.27070828,INR:0.01069145,SAR:.266667,QAR:.274725,OMR:2.60078,BHD:2.659574,JPY:0.00615014,CNY:0.15000354,CAD:0.69282629,AUD:0.64819351,CHF:1.14941905,SGD:0.76736262,HKD:0.1274994,PHP:0.01555817,ZAR:0.05532153,TRY:0.01929102}
 };
 let conversionCategory="length";
-function initConverter(){$("#convertCategory").addEventListener("change",()=>{conversionCategory=$("#convertCategory").value;populateConverterUnits()});populateConverterUnits()}
-function populateConverterUnits(){const c=$("#convertCategory").value,keys=c==="temperature"?["Celsius","Fahrenheit","Kelvin"]:Object.keys(converterUnits[c]);$("#convertFrom").innerHTML=keys.map(x=>'<option>'+x+'</option>').join("");$("#convertTo").innerHTML=keys.map(x=>'<option>'+x+'</option>').join("");if(keys[1])$("#convertTo").selectedIndex=1;$("#rateNote").innerHTML=c==="currency"?'Offline reference snapshot dated 21 September 2026. EUR, GBP and INR cross-rates use the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">ECB reference rates</a>; GCC values use their USD pegs. Informational only—not a live bank/card quote.':""}
+function initConverter(){$("#convertCategory").addEventListener("change",()=>{conversionCategory=$("#convertCategory").value;populateConverterUnits();runConversion()});["convertValue","convertFrom","convertTo"].forEach(id=>{const e=$("#"+id);e.addEventListener("input",runConversion);e.addEventListener("change",runConversion)});populateConverterUnits();runConversion()}
+function swapConversion(){const f=$("#convertFrom"),t=$("#convertTo"),a=f.value;f.value=t.value;t.value=a;runConversion()}
+function populateConverterUnits(){const c=$("#convertCategory").value,keys=c==="temperature"?["Celsius","Fahrenheit","Kelvin"]:Object.keys(converterUnits[c]);$("#convertFrom").innerHTML=keys.map(x=>'<option>'+x+'</option>').join("");$("#convertTo").innerHTML=keys.map(x=>'<option>'+x+'</option>').join("");if(keys[1])$("#convertTo").selectedIndex=1;$("#rateNote").innerHTML=c==="currency"?'Offline reference snapshot dated 31 December 2026. Euro cross-rates use the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">euro reference rates</a> for that day; AED, SAR, QAR, OMR and BHD use their USD pegs. Informational only, not a live bank or card quote.':""}
 function runConversion(){const c=$("#convertCategory").value,v=+$("#convertValue").value,from=$("#convertFrom").value,to=$("#convertTo").value;if(!Number.isFinite(v))return $("#conversionResult").textContent="Enter a valid number.";let out;if(c==="temperature"){const cel=from==="Celsius"?v:from==="Fahrenheit"?(v-32)*5/9:v-273.15;out=to==="Celsius"?cel:to==="Fahrenheit"?cel*9/5+32:cel+273.15}else{const map=converterUnits[c];out=v*map[from]/map[to]}$("#conversionResult").innerHTML='<strong>'+v.toLocaleString()+' '+esc(from)+'</strong><br>= <strong style="font-size:28px">'+Number(out.toPrecision(12)).toLocaleString(undefined,{maximumFractionDigits:8})+' '+esc(to)+'</strong>'}
 
 /* Habit and journal */
