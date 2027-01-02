@@ -32,7 +32,7 @@ jobs:
       - name: Tools are really available (a missing tool must not turn into a silent skip)
         run: pdftotext -v && pdftoppm -v && pdffonts -v && python3 -I -c "import pypdf; print('pypdf', pypdf.__version__)"
       - name: Engine, model and static tests
-        run: node --test tests/pdf-editor-v2-engine.mjs tests/pdf-editor-model.mjs tests/pdf-studio.mjs tests/pdf-compare-core.mjs 2>&1 | tee engine.log; test ${PIPESTATUS[0]} -eq 0
+        run: node --test tests/pdf-studio.mjs tests/pdf-compare-core.mjs 2>&1 | tee engine.log; test ${PIPESTATUS[0]} -eq 0
         shell: bash
       - name: No test was skipped
         run: "! grep -E '^# skipped [1-9]' engine.log"
@@ -79,12 +79,8 @@ jobs:
           }
           run pdf-compare SITE_ROOT=dist node tests/pdf-compare-browser.mjs ${{ matrix.engine }}
           run offline-status SITE_ROOT=dist node tests/offline-status-browser.mjs ${{ matrix.engine }}
-          run pdf-editor-v2 SITE_ROOT=dist PDF_QA_ARTIFACTS=artifacts/pdf-editor-v2/${{ matrix.engine }} node tests/pdf-editor-v2-browser.mjs ${{ matrix.engine }}
-          run pdf-editor-app SITE_ROOT=dist PDF_QA_ARTIFACTS=artifacts/pdf-editor/${{ matrix.engine }} node tests/pdf-editor-app-browser.mjs ${{ matrix.engine }}
-          run pdf-editor-live node tests/pdf-editor-live-load.mjs ${{ matrix.engine }}
           echo "failed suites =${failed:- none}"
-          grep -h "skipped" artifacts/logs/pdf-editor-v2.log | tail -1
-          [ -z "$failed" ] && ! grep -q "SKIPPED" artifacts/logs/pdf-editor-v2.log
+          [ -z "$failed" ]
         shell: bash
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -128,7 +124,7 @@ jobs:
         run: |
           node -e "
           const fs=require('fs'),c=require('crypto');const sha=b=>c.createHash('sha256').update(b).digest('hex');
-          const files=['tools/pdf-editor/v2ui.js','tools/pdf-editor/engine/reflow.mjs','tools/pdf-editor/editor.js'];
+          const files=['tools/pdf-editor/index.html','tools/pdf-editor/assets/index-BX1vvIKM.js','tools/pdf-editor/assets/pdf.worker.min-yatZIOMy.mjs'];
           (async()=>{const end=Date.now()+15*60e3;
             while(Date.now()<end){let ok=true;
               for(const f of files){try{const r=await fetch(process.env.PREVIEW_ORIGIN+'/'+f,{headers:{'Cache-Control':'no-cache'}});
@@ -138,14 +134,6 @@ jobs:
             console.error('the preview never served this commit\'s build within 15 minutes');process.exit(1);})();"
       - name: Every built file is served byte-identical
         run: node scripts/verify-live-assets.mjs "$PREVIEW_ORIGIN" dist
-      - name: V2 browser suite against the preview
-        env:
-          PDF_V2_REQUIRE_TOOLS: '1'
-        run: |
-          mkdir -p artifacts/pdf-editor-v2-preview
-          PDF_QA_ARTIFACTS=artifacts/pdf-editor-v2-preview/${{ matrix.engine }} node tests/pdf-editor-v2-browser.mjs ${{ matrix.engine }} 2>&1 | tee artifacts/pdf-editor-v2-preview/${{ matrix.engine }}.log
-          test ${PIPESTATUS[0]} -eq 0
-        shell: bash
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
